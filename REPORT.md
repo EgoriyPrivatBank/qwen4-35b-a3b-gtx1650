@@ -12,19 +12,22 @@ Everything marked **[M]** is measured in this repository.
 - **Working configuration (measured):** llama.cpp b13708 CUDA, model `A1`
   (Unsloth `UD-IQ2_XS`, 22.8 GiB), `--n-cpu-moe 39`, repack enabled, `q8_0` KV
   cache, 4K context, no `-ot` override, `-fa on`, 8 threads, `-b 2048 -ub 512`.
-  Decode **15.7 tok/s**, prefill **89.4 tok/s**, cold TTFT **45.8 s** at 4K.
+  Decode **15.7 tok/s**, prefill **89.4 tok/s**, cold TTFT **45.8 s** at 4K
+  with a warm OS file cache (fully cold 4K: **73–87 s**; §10.8).
   The same configuration at 32K used `--n-cpu-moe 39` and `q8_0` KV: decode
-  **15.1 tok/s**, prefill **81.7 tok/s**, cold TTFT **401.0 s**.
+  **15.1 tok/s**, prefill **81.7 tok/s**, cold TTFT **401.0 s** with a warm
+  file cache (fully cold 32K not measured).
 - **Context:** 32K works with the same ~10 GB RSS and a 4 GB GPU. 64K and 128K
   are reported in §6.2. The practical limit is set by CPU expert traffic, not by
   the KV cache alone.
 - **This is not an interactive orchestrator model on this PC.** A cold 4K request
-  waits about a minute; a 32K request waits about seven minutes. Cached prompts
+  waits 0.75–1.5 min depending on the file cache; a 32K request waits about
+  seven minutes with a warm file cache (fully cold 32K not measured). Cached prompts
   are fast only when the **whole** prefix is reused: a full 4K/32K benchmark
   prompt gets TTFT 0.14–0.16 s, while a follow-up with a new 500-token tail
   re-evaluates 501 tokens and costs ~6–8 s (§10.2). A smaller 7–14B instruct
-  model (not tested here) is the recommended fallback for latency-critical tool
-  routing; see §8.
+  model is an **untested hypothesis** for latency-critical tool routing, not a
+  measured recommendation; see §8.
 - **`-ot` correction (measured):** the earlier 4-token probe suggested
   `-ot per_layer_token_embd=CPU` collapsed speed. A controlled 4K, three-rep
   comparison does not reproduce that: `-ot` gives **20.60 tok/s decode** vs
@@ -222,7 +225,14 @@ Unless a row says otherwise, 4K/16K/32K use `--n-cpu-moe 39` and `q8_0` KV; 64K
 uses `--n-cpu-moe 40` and `q4_0` KV. Cold means `cache_prompt=false`; cache is
 the same prompt immediately repeated with `cache_prompt=true`.
 
-| Prompt length | cold TTFT s | prefill tok/s | decode tok/s | cache TTFT s | cached tokens | peak RSS GiB | swap GiB | GPU GiB | read GiB |
+**File-cache caveat.** These bench times are cold *prompts* but not fully cold
+OS file caches: the model load warms part of A1 in RAM, and the first 4K rep
+still reads about 1.65 GB from disk. Controlled fully-cold 4K runs (separate
+server starts after evicting A1 from the file cache) give 72.99–86.53 s TTFT,
+median 74.67 s, for the same 4096-token prompt and final flags. 32K and 64K
+were not measured with a fully cold file cache. See §10.8.
+
+| Prompt length | cold TTFT s (warm file cache) | prefill tok/s | decode tok/s | cache TTFT s | cached tokens | peak RSS GiB | swap GiB | GPU GiB | read GiB |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 4K (3 reps, median) | 45.8 | 89.4 | 15.72 | 0.15 | 4103/4096 | 9.16 | 1.87 | 3.24 | 6.91 |
 | 16K (3 reps, median) | 195.4 | 83.9 | 15.52 | 0.14 | 16391/16384 | 9.44 | 1.42 | 3.40 | 8.08 |
@@ -416,24 +426,26 @@ original PF answers were cut off, and PF-09 still hit 3000 in the rerun.
 
 **Fallback:** A2 (original, `UD-IQ3_XXS`) at 4K with `--n-cpu-moe 40` gives
 14.31 tok/s decode and 0/12 refusal flags, but its prompt/orchestration quality
-was not fully measured. A smaller instruct model (7–14B, not tested here) is
-the practical fallback when latency matters more than A1's quality.
+was not fully measured. A smaller instruct model (7–14B) is an **untested
+hypothesis** for the latency-critical fallback; it was not run here.
 
 ### 8.2 Orchestrator (tool calls, strict JSON, planning)
 
 **A1 is too slow for an interactive orchestrator on this machine.** The
-measured cold TTFT is 45.8 s at 4K, 195.4 s at 16K and 401.0 s at 32K; decode
-is ~15 tok/s. A multi-step agent that needs a tool call per step would spend
+measured cold-prompt TTFT with a warm file cache is 45.8 s at 4K, 195.4 s at
+16K and 401.0 s at 32K (fully cold 4K: 73–87 s); decode is ~15 tok/s. A
+multi-step agent that needs a tool call per step would spend
 most of its time waiting. Strict bare JSON was 7/10 and only 9/10 after
 extracting the object; OR-03 was truncated before the closing brace and OR-04
 had corrupted output. Even a fast local orchestrator would need a JSON
 validator and retry loop.
 
-**Best practical role split:** use a smaller 7–14B instruct model on the GPU
-for the router/tool-calling loop, and keep A1 for the slower planning and
-prompt-framework steps (batch, human-in-the-loop). This hybrid was not
-measured here; it is the recommendation that follows from A1's measured
-TTFT/decode.
+**Untested hypothesis for the role split:** use a smaller 7–14B instruct model
+on the GPU for the router/tool-calling loop, and keep A1 for the slower
+planning and prompt-framework steps (batch, human-in-the-loop). This hybrid was
+not measured here (no smaller model was downloaded or run), so it is a
+hypothesis suggested by A1's measured TTFT/decode, not a measured
+recommendation.
 
 **Fallback:** A1 with a small (<2K-token) system prompt, prompt caching for
 repeated prefixes, a 4K–8K context cap, `response_format`/schema validation,
@@ -552,6 +564,9 @@ prefix matches (TTFT 0.14–0.16 s in §6); a new tail of 500 tokens costs
 cache reuse (e.g. 16K turn 0 cached 4080 of 12804 prompt tokens); it is
 preserved but not used for the table above.
 
+The 71.80 s first turn here includes a cold-ish OS file cache; §10.8 separates
+the file-cache effect from prompt length and engine flags.
+
 ### 10.3 Larger output budget at 4K
 
 The original 4K quality run used PF 1200 / OR 700 output tokens. The rerun
@@ -577,25 +592,62 @@ The PF average drop is therefore a stricter reviewer plus the truncation cap,
 not a context-length regression. PF-09 still hit 3000 tokens, so a larger
 budget for that task (or accepting the cap) is required.
 
-### 10.4 The 32K subset
+### 10.4 Same tasks at 4K and 32K
 
 `quality-A1-32k-subset` runs PF-01..05 and OR-01..05 with the prompt padded to
-32K, q4_0 KV, ncmoe39, context 35840. All ten PF/OR answers ended with
-`finish_reason=stop`. The subset scores are PF 7.8/8 and OR 7.8/8, with 5/5
-strict JSON; all six needle positions hit (RU/EN start/middle/end). Refusal
-rows were not repeated in this subset (0/0). This shows the A1 quality signal
-survives at 32K for these five+five tasks; it is not a full 10+10 run.
+32K, q4_0 KV, ncmoe39, context 35840. Comparing its 7.8/7.8 averages with the
+10-task 4K averages would mix different task sets. `scripts/compare_quality.py`
+therefore restricts all runs to the ten tasks scored in every listed run:
+
+| Task | 4K old budget | 4K max budget | 32K subset |
+|---|---:|---:|---:|
+| PF-01 | 7 | 7 | 7 |
+| PF-02 | 8 | 7 | 8 |
+| PF-03 | 7 | 7 | 8 |
+| PF-04 | 8 | 8 | 8 |
+| PF-05 | 8 | 8 | 8 |
+| OR-01 | 7 | 7 | 7 |
+| OR-02 | 8 | 8 | 8 |
+| OR-03 | 6 | 7 | 8 |
+| OR-04 | 8 | 7 | 8 |
+| OR-05 | 8 | 8 | 8 |
+| **PF avg** | **7.60** | **7.40** | **7.80** |
+| **OR avg** | **7.40** | **7.40** | **7.80** |
+| **Truncated** | PF-01, PF-04, PF-05, OR-03 | none | none |
+| **OR strict / embedded** | 3 / 4 of 5 | 3 / 5 of 5 | 5 / 5 of 5 |
+
+The 4K-max and 32K rubrics were scored by the same AI reviewer; the 4K-old
+sheet is the earlier review with the 1200/700 budgets. On these same five PF
+and five OR tasks, 32K is +0.4 PF and +0.4 OR over 4K-max (PF-02, PF-03, OR-03
+and OR-04 are higher) and has 5/5 direct JSON versus 3/5. This is a same-task
+comparison, not a same-prompt comparison: the 4K tasks have 62–156-token
+prompts, the 32K tasks are padded to ~31.5K tokens, and the 4K-max OR budget
+was 1800 versus 2000 at 32K (all answers stopped, so the budget difference did
+not bind). It is also not a full 10+10 run. Raw table:
+`results/quality-A1-common-4k-32k.md`; both runs ended with
+`finish_reason=stop`; all six needle positions hit at 32K (RU/EN
+start/middle/end). Refusal rows were not repeated in this subset (0/0).
 
 ### 10.5 `-ot` versus no `-ot` at 4K
 
 `bench.py --lengths 4096 --repeats 3 --n-cpu-moe 39 --ctk q8_0 --ctv q8_0`
-with and without `-ot per_layer_token_embd=CPU`; TTFT, prefill and decode are
-medians of three cold repetitions.
+with and without `-ot per_layer_token_embd=CPU`. `bench.py` sends one cold
+request and then an identical request with `cache_prompt=True` in every
+repetition. The table is generated by `scripts/compare_ot.py` from the raw
+benches (`results/ot-4k-comparison.json/.md`); medians are over three
+repetitions and ranges are min–max.
 
-| Variant | TTFT s | Prefill tok/s | Decode tok/s | Disk read GB (decimal) | Peak RSS GiB | Peak swap GiB | Peak GPU GiB |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| no `-ot` (final) | 45.84 | 89.36 | 15.72 | 7.41 | 9.16 | 1.87 | 3.24 |
-| `-ot per_layer_token_embd=CPU` | 46.86 | 87.41 | 20.60 | 11.07 | 8.50 | 3.19 | 3.27 |
+| Variant | Cold TTFT s | Prefill tok/s | Decode tok/s | Total disk read GB (decimal) | Peak swap GiB | Peak RSS GiB | Peak GPU GiB | Cached TTFT s | Cached tokens | Re-evaluated tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| no `-ot` (final) | 45.84 (45.19–50.68) | 89.36 (80.82–90.64) | 15.72 (15.40–17.12) | 7.41 | 1.87 | 9.16 | 3.24 | 0.145 | 4103 | 4 |
+| `-ot per_layer_token_embd=CPU` | 46.86 (40.14–47.52) | 87.41 (86.19–102.06) | 20.60 (20.29–20.74) | 11.07 | 3.19 | 8.50 | 3.27 | 0.130 | 4103 | 4 |
+
+The cache turn is a partial-prefix hit: 4096 prompt tokens, 4103 cached
+(including template tokens), only 4 tokens re-evaluated. Its TTFT is 0.145 s
+without `-ot` and 0.130 s with `-ot`; the cached turn reads 48 KB / 256 KB
+from disk (median). Thus `-ot` does not break caching, and both variants make
+a repeated 4K prefix effectively immediate. “Cold” here means a cold prompt,
+not a cold OS file cache; §10.8 measures that separately.
 
 The log still prints the `-ot`+mmap warning, but the old “<1 tok/s, ~7× slower”
 claim came from a 2+2-token probe and does not reproduce at 4K. `-ot` raises
@@ -617,5 +669,62 @@ No human scores have been entered yet.
   subset is five PF + five OR, not the full set. A3 was not started.
 - The -ot comparison is 4K only; cache is A1/q4-KV only; 64K/128K still have no
   full quality or long-context needle matrix.
+- Fully cold (evicted file cache) TTFT was measured only at 4K. Fully cold
+  16K/32K/64K was not measured; the warm-file-cache numbers are lower bounds
+  for a cold start.
 - No headless-session or zram/swap configuration comparison was run.
 - The blind packet is prepared but not scored by a human.
+
+### 10.8 Cold TTFT at 4K: 45.8 s versus 71.8 s
+
+The two numbers were not measured under the same conditions:
+
+| Factor | 45.8 s row (`A1-final-q8-4k`) | 71.8 s row (`cache-A1-clean`, turn 0) |
+|---|---|---|
+| Prompt tokens | 4096 | 4596 (4096 context + 500-token tail) |
+| KV cache / context | `q8_0`, `-c 5120` | `q4_0`, `-c 35840` |
+| Other flags | no slot save | `--slot-save-path`, cache-test harness |
+| Repetitions | 3, median | 1, first turn |
+| OS file cache | warm from model load; rep 1 still read 1.65 GB | cold after server start (8.24 GB read before first token) |
+
+`scripts/ttft_probe.py` separates these factors. "Cold file cache" means A1's
+GGUF files are evicted with `posix_fadvise(DONTNEED)` and the server is started
+again for every repetition (`--evict-before-start`); the probe records
+`resident_before_start == 0` and `read_bytes`. Warm rows use one server; the
+first prompt is a warm-up and is excluded. All rows are 4096 or 4596 prompt
+tokens, `--n-cpu-moe 39`, CUDA, 3 measured repetitions.
+
+| Prompt / flags | File cache | TTFT s, median (range) | Prompt tok/s | Decode tok/s | Disk read GB, each rep | Startup s |
+|---|---|---|---:|---:|---|---:|
+| 4096, final (`q8_0`, `-c 5120`) | cold | 74.67 (72.99–86.53) | 54.87 | 19.58 | 18.60 / 12.73 / 14.17 | 25.0 |
+| 4096, final (`q8_0`, `-c 5120`) | warm | 42.48 (41.78–45.72) | 96.42 | 19.79 | 1.57 / 0.00 / 0.00 | 11.0 |
+| 4596, cache flags (`q4_0`, `-c 35840`, slot) | cold | 67.77 (66.02–68.41) | 67.82 | 18.01 | 8.42 / 8.03 / 8.52 | 25.0 |
+| 4596, cache flags (`q4_0`, `-c 35840`, slot) | warm | 46.83 (46.77–47.02) | 98.15 | 19.51 | 0.00 / 0.00 / 0.01 | 8.0 |
+| 4596, final (`q8_0`, `-c 5120`) | warm | 47.11 (46.86–61.25) | 97.57 | 19.17 | 0.01 / 0.29 / 6.07 | 8.0 |
+| 4096, cache flags (`q4_0`, `-c 35840`, slot) | warm | 41.70 (41.32–42.25) | 98.24 | 19.91 | 0.29 / 0.00 / 0.00 | 12.0 |
+
+The controlled result is that **the OS file cache accounts for most of the
+gap**. With the same 4096-token prompt and final flags, warm-file-cache TTFT is
+42.48 s and fully cold TTFT is 74.67 s, a +32.19 s difference. The 71.8 s
+single run is a first-turn observation with a cold-ish file cache at 4596
+tokens (8.24 GB read before first token). Its value is inside the overall
+range of cold runs (66.02–86.53 s) but 4.0 s above the 3-rep cold 4596 median
+of 67.77 s; single cold runs vary by several seconds. Cold runs are noisy
+because the amount read before the first token varies (8–19 GB here).
+
+Prompt length and flags are secondary. Adding 500 tokens to the same warm
+configuration costs +4.63 s (42.48 → 47.11 s; the 500-token tail costs about
+5 s at ~98 tok/s), and the warm cache-flag pair is 46.83 s, not slower than the
+final-flag 47.11 s. The cache flags (`q4_0`, larger context, slot save) do not
+explain the earlier 26 s gap; the KV/context difference at 4096 is also within
+run noise (41.70 vs 42.48 s). The warm 4596 final row has one 61.25 s outlier
+with 6.07 GB read, consistent with page-cache eviction under memory pressure;
+it is kept in the range and does not change the median.
+
+Consequences for the report: the 45.8 s / 401 s figures in §6 are **cold-prompt,
+warm-file-cache** measurements; a fully cold 4K start is 73–87 s. Fully cold
+32K and 64K were not measured, and their true cold TTFT is therefore unknown
+(the warm-file-cache numbers are lower bounds for a cold start). The README
+and §6 label this explicitly. Raw data: `results/ttft-matrix.json`,
+`results/ttft-matrix.md`; per-run JSON under `results/ttft-*/ttft.json`.
+Reproduce with `scripts/ttft_probe.py` and `scripts/ttft_matrix.py`.

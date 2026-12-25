@@ -171,3 +171,26 @@
   --strict` (240 text files, 180 tracked files, OK); `audit_numbers.py`
   (337 checks, 0 failures). No servers running; no downloads/publications.
 - Next: final `git add`/commit (no push), then reply with the updated findings.
+
+## 2026-12-26 00:55–01:30 — final pre-publication audit and TTFT reconciliation
+
+- The user asked for five final edits without new models: reconcile 45.8 vs
+  71.8 s cold TTFT, a full `-ot` table including the cache turn, same-task
+  4K/32K quality comparison, a hybrid 7–14B untested-hypothesis label, and a
+  preliminary/hardware/limits header in README.
+- Added `scripts/ttft_probe.py`, `ttft_matrix.py`, `compare_ot.py`,
+  `compare_quality.py`. The controlled matrix separates OS file cache from
+  prompt length and flags: 4K final cold 74.67 s (72.99–86.53), warm 42.48 s
+  (41.78–45.72); 4596 cache-flags cold 67.77, warm 46.83; 4596 final warm
+  47.11 (one 61.25 outlier); 4096 cache-flags warm 41.70. `-ot` and cache
+  flags do not explain the earlier 26 s gap; the OS page cache does.
+- Same-task quality (PF-01..05, OR-01..05): 4K-old 7.60/7.40, 4K-max
+  7.40/7.40, 32K 7.80/7.80; 32K higher on four tasks, same reviewer.
+- README now opens with preliminary results, hardware and limits; 4K TTFT is
+  labelled warm-file-cache with a 73–87 s fully-cold range; hybrid is an
+  untested hypothesis; REPORT §10.8 records the TTFT reconciliation.
+- New OpenSpec change `qwen4-final-audit` covers the new scripts and README
+  requirements; validation passes except long-requirement warnings.
+- To re-check: `python3 scripts/ttft_matrix.py`, `python3 scripts/audit_numbers.py`,
+  `python3 -m py_compile scripts/*.py`, `python3 scripts/sanitize.py`,
+  `python3 scripts/verify_repo.py --strict`.

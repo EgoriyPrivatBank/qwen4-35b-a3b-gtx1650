@@ -25,6 +25,10 @@ export LD_LIBRARY_PATH="$PWD/engines/llama.cpp/cuda:${LD_LIBRARY_PATH:-}"
 | `audit_numbers.py` | `README.md`, `REPORT.md`, `results/*.json` | `results/audit.json`, console summary | `python3 scripts/audit_numbers.py` | every checked claim matches its JSON source; 0 failures |
 | `gguf_experts.py` | A1 GGUF header | `results/expert-layer-sizes.json` | `python3 scripts/gguf_experts.py --model models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf --output results/expert-layer-sizes.json` | 40 trunk expert layers measured; MTP layer and total recorded |
 | `cache_test.py` | `--lengths`, `--tail`, `--turns`, `--predict`, server flags | `results/<tag>/cache.json` | `python3 scripts/cache_test.py --variant A1 --lengths 4096,16384,32768 --tail 500 --turns 4 --ctk q4_0 --ctv q4_0 --tag cache-A1` | one row per turn with prompt/evaluated/cached tokens and TTFT |
+| `ttft_probe.py` | `--variant`, `--prompt-tokens`, `--ctx`, KV/placement flags, `--repeats`, `--evict-before-start`, `--tag` | `results/<tag>/ttft.json`, `logs/<tag>/server.log` | `python3 scripts/ttft_probe.py --variant A1 --prompt-tokens 4096 --ctx 5120 --ctk q8_0 --ctv q8_0 --n-cpu-moe 39 --repeats 3 --evict-before-start --tag ttft-final-4k-cold` | records per-rep TTFT, prompt/decode timing, read bytes, resident file pages, swap; server stops after run |
+| `ttft_matrix.py` | the TTFT matrix tags under `results/ttft-*/ttft.json` | `results/ttft-matrix.json`, `.md` | `python3 scripts/ttft_matrix.py` | aggregates the 3 cold and 3 warm-file-cache TTFT reps; skips missing tags |
+| `compare_ot.py` | two 4K `bench.json` files (with and without `-ot`) | `results/ot-4k-comparison.json`, `.md` | `python3 scripts/compare_ot.py --with-ot results/A1-ot-4k/bench.json --without-ot results/A1-final-q8-4k/bench.json` | medians/ranges for cold and cached turns; read/swap/RSS/GPU |
+| `compare_quality.py` | quality tags or default 4K-old, 4K-max, 32K-subset | `results/quality-A1-common-4k-32k.json`, `.md` | `python3 scripts/compare_quality.py` | intersects task IDs; prints per-task scores and averages for the same tasks only |
 | `blind.py` | comma-separated quality tags, task ids, seed | `results/<tag>/answers.md`, `key.json`, `README.md` | `python3 scripts/blind.py --tags quality-A1-4k,quality-A1-4k-max --tasks PF-01,OR-01 --out results/blind` | candidates shuffled per task; mapping exists only in key.json |
 | `verify_repo.py` | repository text files | exit code 0/1 and error list | `python3 scripts/verify_repo.py --strict` | JSON/JSONL valid, required files present, no weights staged, no username/home path/token |
 | `sanitize.py` | repository text files (skips models/engines/upstream/logs/.git) | in-place replacements or a report | `python3 scripts/sanitize.py` then `python3 scripts/verify_repo.py --strict` | removes the account name and absolute home path from published text |
@@ -35,6 +39,11 @@ export LD_LIBRARY_PATH="$PWD/engines/llama.cpp/cuda:${LD_LIBRARY_PATH:-}"
   by default and **do not** pass `-ot per_layer_token_embd=CPU`; the controlled
   4K comparison in `REPORT.md` §10.5 found that override optional (more decode,
   more disk read and swap), not a trap.
+- `bench.py`/`ttft_probe.py` “cold” means a cold *prompt* (no prefix cache), not a
+  cold OS file cache.  `ttft_probe.py --evict-before-start` drops the model and
+  PLE page cache before launching the server; use three separate runs for three
+  cold-file-cache repetitions.  `--evict-each` inside one server is only
+  partial because mapped pages may survive `posix_fadvise(DONTNEED)`.
 - `context_capacity.py` passes `-nkvo` through `--extra` by default; the KV cache
   stays in RAM. It is a capacity probe, not a 128K prefill benchmark.
 - `screens.sh` runs the one-repeat A1 4K engine screens (FA off, 16 threads, batch variants, Vulkan, CPU-only); it assumes no other GPU benchmark is active and does not stop on a failed config unless `set -e` is removed.

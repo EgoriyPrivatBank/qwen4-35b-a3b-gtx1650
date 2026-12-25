@@ -1,0 +1,27 @@
+{
+  "os": "CachyOS",
+  "kernel": "7.4.0-3-cachyos",
+  "arch": "x86_64",
+  "cpu": "CPU(s): 16\nИмя модели: AMD Ryzen 7 5700X 8-Core Processor\nThread(s) per core: 2\nCPU(s) scaling MHz: 86%",
+  "cpu_governor": "performance",
+  "ram": {
+    "meminfo_gib": "MemTotal: 15.5306 GiB\nMemAvailable: 12.2411 GiB\nSwapTotal: 15.5303 GiB\nSwapFree: 15.5208 GiB",
+    "zram": "NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL STREAMS MOUNTPOINT\n/dev/zram0 zstd         15,5G 7,4M  1,5M  2,7M         [SWAP]",
+    "swap": "NAME       TYPE       SIZE USED PRIO\n/dev/zram0 partition 15,5G 9,7M  100"
+  },
+  "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 401 MiB, 3321 MiB, 620.85.02, 3, 16",
+  "nvidia_smi": "Fri Dec 25 02:52:17 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.85.02              KMD Version: 620.85.02     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA GeForce GTX 1650        Off |   00000000:2B:00.0  On |                  N/A |\n| 25%   39C    P0            N/A  /   75W |     401MiB /   4096MiB |     36%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |",
+  "cuda_umd": "620.85.02",
+  "vulkan": "",
+  "nvcc": "nvcc: not found",
+  "disk": "Файловая система Размер Использовано  Дост Использовано% Cмонтировано в\n/dev/sda2          247G         187G   58G           77% /\n/dev/sda2          247G         187G   58G           77% /home\n---\nNAME     SIZE TYPE MOUNTPOINT                                   FSTYPE MODEL\nsda    447,1G disk                                                     KINGSTON SA400S37480G\n├─sda1   512M part /boot/efi                                    vfat   \n├─sda2 246,6G part /mnt/disk2/SteamLibrary/steamapps/compatdata btrfs  \n├─sda3    16M part                                                     \n└─sda4   200G part                                              ntfs   \nsdb    465,8G disk                                                     HGST HTS545050A7E680\n└─sdb1 465,8G part /mnt/disk1                                   ntfs   \nsdc    931,5G disk                                                     TOSHIBA HDWD110\n└─sdc1 931,5G part /mnt/disk2                                   ntfs   \nzram0   15,5G disk [SWAP]                                       swap",
+  "node": "v26.15.0\n12.2.3\n2.4.2",
+  "openspec_cli": "2.4.2",
+  "git": "git version 2.98.0",
+  "python": "Python 3.14.10",
+  "gcc": "gcc (GCC) 16.2.1 20261122",
+  "cmake": "cmake version 4.5.2",
+  "curl": "curl 8.24.0 (x86_64-pc-linux-gnu) libcurl/8.24.0 OpenSSL/4.1.1 zlib/1.3.1.zlib-ng brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.72.0 ngtcp2/1.27.0 nghttp3/1.20.0 mit-krb5/1.22.2",
+  "session": "WAYLAND_DISPLAY=wayland-1 XDG_SESSION_TYPE=wayland DESKTOP=Hyprland",
+  "date": "2026-12-25T02:52:18+02:00"
+}

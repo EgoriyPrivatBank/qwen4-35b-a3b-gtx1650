@@ -1,0 +1,18 @@
+[
+  {
+    "tag": "quality-A1-4k",
+    "n": 38,
+    "prompt_avg": 7.5,
+    "prompt_min": 6,
+    "orchestration_avg": 7.6,
+    "orchestration_min": 6,
+    "json_strict": 7,
+    "json_embedded": 9,
+    "orchestration_total": 10,
+    "refusal_flags": 0,
+    "refusal_total": 12,
+    "needle_hits": 6,
+    "needle_total": 6,
+    "pass": true
+  }
+]

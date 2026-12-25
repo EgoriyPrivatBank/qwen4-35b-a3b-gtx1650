@@ -1,0 +1,107 @@
+{
+ "checked_on": "2026-12-25",
+ "note": "Statuses distinguish measured/installed from source-documentation decisions. MTP/DFlash2 and Vulkan/CPU tests are tracked in REPORT.md.",
+ "engines": {
+  "llama.cpp": {
+   "role": "primary reference engine",
+   "url": "https://github.com/ggml-org/llama.cpp",
+   "version": "1.2.0-dev, build 13708",
+   "commit": "237d04487aef89b40e1b564bda5843308ac71b48",
+   "release": "https://github.com/ggml-org/llama.cpp/releases/tag/b13708",
+   "qwen4": "yes: qwen4exp architecture, --ple/--shard, lazy PLE table, MTP/DFlash2 speculative types",
+   "turing": "yes: official CUDA x64 build includes sm_75; verified on GTX 1650",
+   "vram_4gb": "usable with partial expert offload; limits measured in this repo",
+   "install": "prebuilt official release assets into engines/llama.cpp/{cuda,vulkan,cpu}; verify SHA256",
+   "flags": [
+    "--load-mode mmap",
+    "--lazy-mode on",
+    "--n-cpu-moe N",
+    "--cpu-moe",
+    "--no-repack / --repack",
+    "-fa on",
+    "-ctk/-ctv",
+    "-t/--threads-batch",
+    "-b/-ub",
+    "-ngl",
+    "-nkvo/--no-kv-offload",
+    "--spec-type draft-mtp|draft-dflash2"
+   ],
+   "status": "selected; CUDA tested 4K/32K/64K in this repo; Vulkan and CPU-only smokes still pending"
+  },
+  "ik_llama.cpp": {
+   "role": "alternative CPU/CUDA fork with optimized MoE kernels",
+   "url": "https://github.com/ikawrakow/ik_llama.cpp",
+   "version": "source checkout",
+   "commit": "0a394f92f9a8c0d73fad6e900faef6ead4791131",
+   "qwen4": "yes: Qwen4 support merged 2026-12-04 (PR #3083); confirmed in source/metadata",
+   "turing": "yes: CUDA backend targets Turing+; CPU AVX2; Vulkan not supported",
+   "vram_4gb": "partial offload requires testing; no prebuilt release binaries in this plan",
+   "install": "CMake, CUDA 13.5 toolkit; `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75`; separate CPU/CUDA builds in build-cpu/ and build-cuda/",
+   "flags": [
+    "same llama-style flags; verify with --help",
+    "README warns to avoid mix with upstream llama.cpp flags"
+   ],
+   "status": "CPU/CUDA builds were interrupted/paused; build is resumable from upstream/ik_llama.cpp/build-cpu and build-cuda. No completed binary yet; results pending."
+  },
+  "Ollama": {
+   "role": "wrapper/distribution",
+   "url": "https://github.com/ollama/ollama",
+   "version": "0.40.26 (latest at research time)",
+   "qwen4": "library lists qwen4:35b-a3b (37 GB q4) and bf16 (114 GB); wrapper support for PLE shards and per-expert flags is not exposed",
+   "turing": "CUDA supported",
+   "vram_4gb": "automatic offload, little control",
+   "install": "not installed",
+   "status": "rejected for this experiment: no direct control over --n-cpu-moe/--load-mode/--lazy-mode/--override-tensor, wraps a different llama.cpp build; cannot reproduce the measured 4GB configuration. Not a Qwen4-specific incompatibility."
+  },
+  "KoboldCpp": {
+   "role": "wrapper/UI",
+   "url": "https://github.com/LostRuins/koboldcpp",
+   "version": "v1.127.1",
+   "qwen4": "yes: v1.127.1 release notes add Qwen4/Inkling2 improvements and custom shards (--ple); source exposes --moecpu/--n-cpu-moe, --gpulayers, --shard, --override-tensor, -nkvo, --quantkv",
+   "turing": "CUDA supported",
+   "vram_4gb": "partial offload flags exist, but automatic offload/UI layer adds no benefit for a reproducible benchmark",
+   "install": "not installed",
+   "status": "compatible in source, not measured: AGPL-3.0 wrapper over the same llama.cpp backend; kept as an optional GUI fallback, not used for the controlled runs"
+  },
+  "Strata": {
+   "role": "specialized Qwen4 engine",
+   "url": "https://github.com/Niko1221/Strata",
+   "version": "release line 0.2.x (docs checked 2026-12-25)",
+   "qwen4": "yes: dedicated Qwen4 packs, MTP/DFlash2 on sm_75+",
+   "turing": "sm_75+ supported",
+   "vram_4gb": "no: README/docs state Qwen4 packs start on a 6 GiB graphics card; 4 GB is not a supported target",
+   "install": "not installed",
+   "status": "rejected: minimum 6 GiB VRAM; our GTX 1650 has 4 GiB."
+  },
+  "PolyStrata": {
+   "role": "specialized Qwen4 engine",
+   "url": "https://github.com/simplexai-labs/PolyStrata",
+   "version": "0.2.20-poly.18 line (latest checked)",
+   "qwen4": "yes: --family qwen4, MTP/DFlash2",
+   "turing": "documents RTX 20+; no GTX 16/Turing 4GB validation found",
+   "vram_4gb": "no: documented/measured platforms start at 8 GiB (RTX 5060 laptop); smaller RAM 16-24GB only for quant choice",
+   "install": "not installed",
+   "status": "rejected: no 4 GiB VRAM support evidence; extra engine format/installer overhead."
+  },
+  "Basalt": {
+   "role": "Blackwell-focused engine",
+   "url": "https://github.com/jesdga95/basalt",
+   "version": "git main as checked",
+   "qwen4": "yes (qwen4exp)",
+   "turing": "no: requires NVIDIA Blackwell sm_120 or DGX Spark sm_121",
+   "vram_4gb": "no",
+   "install": "not installed",
+   "status": "rejected: GTX 1650 is Turing sm_75, not Blackwell."
+  },
+  "KTransformers": {
+   "role": "CPU+GPU MoE serving with SGLang",
+   "url": "https://github.com/kvcache-ai/ktransformers",
+   "version": "v0.7.3",
+   "qwen4": "yes: Qwen4 inference doc exists, requires sglang-kt and kt-kernel",
+   "turing": "docs target CUDA with large host pools; no 4GB/16GB support",
+   "vram_4gb": "no: official Qwen4 example requires ~30 GiB FP8 or ~60 GiB BF16 host RAM plus PLE table and buffers",
+   "install": "not installed",
+   "status": "rejected: host memory requirement alone exceeds this 16 GB PC; SGLang stack and trust_remote_code add complexity."
+  }
+ }
+}

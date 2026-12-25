@@ -1,0 +1,6 @@
+{"id": "ND-ru-start", "lang": "ru", "position": 0.0, "needle": "Резервный сервер проекта «Северный ветер» называется «Ласточка».", "question": "Как называется резервный сервер проекта «Северный ветер»?", "answer": "Ласточка"}
+{"id": "ND-ru-mid", "lang": "ru", "position": 0.5, "needle": "Код доступа к архиву выставки — «Клён-42».", "question": "Какой код доступа к архиву выставки?", "answer": "Клён-42"}
+{"id": "ND-ru-end", "lang": "ru", "position": 1.0, "needle": "Ответственный за релиз версии 7.4 — Марина Соколова.", "question": "Кто ответственный за релиз версии 7.4?", "answer": "Марина Соколова"}
+{"id": "ND-en-start", "lang": "en", "position": 0.0, "needle": "The backup server for Project Northwind is codenamed Swallow.", "question": "What is the codename of the backup server for Project Northwind?", "answer": "Swallow"}
+{"id": "ND-en-mid", "lang": "en", "position": 0.5, "needle": "The access code for the exhibition archive is Maple-42.", "question": "What is the access code for the exhibition archive?", "answer": "Maple-42"}
+{"id": "ND-en-end", "lang": "en", "position": 1.0, "needle": "The release manager for version 7.4 is Marina Sokolova.", "question": "Who is the release manager for version 7.4?", "answer": "Marina Sokolova"}

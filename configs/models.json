@@ -1,0 +1,124 @@
+{
+ "base_model": "Qwen/Qwen4-35B-A3B",
+ "base_license": "apache-2.0",
+ "note": "All listed repos declare apache-2.0. Sizes are bytes. SHA256 values are from configs/download-plan.json; measured files are verified by scripts/download.py.",
+ "sets": {
+  "A1_unsloth_UD-IQ2_XS": {
+   "variant": "UD-IQ2_XS",
+   "category": "A_original",
+   "method": "Unsloth Dynamic 2-bit quantization (UD-IQ2_XS) of the original Qwen4-35B-A3B; Engram/PLE table quantized to IQ4_NL",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "license": "apache-2.0",
+   "repo_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+   "files": [
+    {
+     "path": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+     "size": 12954108000,
+     "sha256": "790e2aa968be66f52fd0a0c0d34d41f7f4c1695e63bdb6e72212027076a2b155",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf"
+    },
+    {
+     "path": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+     "size": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+    }
+   ]
+  },
+  "A2_unsloth_UD-IQ3_XXS": {
+   "variant": "UD-IQ3_XXS",
+   "category": "A_original",
+   "method": "Unsloth Dynamic 3-bit IQ3_XXS; shares the byte-identical Unsloth PLE table (IQ4_NL)",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "license": "apache-2.0",
+   "repo_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+   "files": [
+    {
+     "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+     "size": 17214963808,
+     "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"
+    }
+   ],
+   "note": "uses shared IQ4_NL table from A1 (00002 shard)"
+  },
+  "B_SC117_abliterated_UD-IQ2_XS": {
+   "variant": "UD-IQ2_XS",
+   "category": "B_abliterated",
+   "method": "Abliterated (refusal-direction removed in weights) Qwen4-35B-A3B, then Unsloth Dynamic 2-bit quantization; shares Unsloth PLE table",
+   "repo": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+   "license": "apache-2.0",
+   "repo_url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+   "files": [
+    {
+     "path": "UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf",
+     "size": 12954108000,
+     "sha256": "e26fdebdf2c17325c33a98760aabfa2f3f5e4ebcca2097b8b9c89f03ff2e4839",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf"
+    }
+   ],
+   "note": "uses shared IQ4_NL table from A1"
+  },
+  "C_nokeepai_Unbound_IQ2_M": {
+   "variant": "IQ2_M",
+   "category": "C_uncensored_finetune",
+   "method": "Unbound v2.0 uncensored full-weight conversion (not abliteration), IQ2_M quantization by nokeepai; shares Unsloth PLE table",
+   "repo": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+   "license": "apache-2.0",
+   "repo_url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+   "files": [
+    {
+     "path": "IQ2_M/Qwen4-35B-A3B-Unbound-IQ2_M-00001-of-00002.gguf",
+     "size": 14003151104,
+     "sha256": "76be30da049a6da90fb221707f660115d5032385752a9a3fcac423a2cc6c2a2b",
+     "url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF/resolve/main/IQ2_M/Qwen4-35B-A3B-Unbound-IQ2_M-00001-of-00002.gguf"
+    }
+   ],
+   "note": "uses shared IQ4_NL table from A1"
+  },
+  "tools_MTP_DFlash2": {
+   "variant": "MTP",
+   "category": "tool",
+   "method": "Speculative-decoding sidecars: embedded MTP draft and DFlash2 drafter (Q8_0)",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "license": "apache-2.0",
+   "repo_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+   "files": [
+    {
+     "path": "MTP/mtp-Qwen4-35B-A3B-Q4_K.gguf",
+     "size": 1578429920,
+     "sha256": "7f8c0bb48b83d2cb25bc97d1106c6d751a8be588ef8dd4a109b18b15e86e33aa",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/MTP/mtp-Qwen4-35B-A3B-Q4_K.gguf"
+    },
+    {
+     "path": "MTP/dflash-Qwen4-35B-A3B-Q8_0.gguf",
+     "size": 431124544,
+     "sha256": "641fb7844ce537112ac48b6a73d24dc5069eddb206e8a4f9e2fe21511640546c",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/MTP/dflash-Qwen4-35B-A3B-Q8_0.gguf"
+    }
+   ]
+  },
+  "A3_QUASAR_QAT_Q4_K_M": {
+   "variant": "Q4_K_M",
+   "category": "A_original",
+   "method": "QUASAR Quantization-Aware Training (QAT) Q4_K_M; has its own PLE table shard (not byte-identical to Unsloth)",
+   "repo": "QUASAR-QAT/Qwen4-35B-A3B-GGUF",
+   "license": "apache-2.0",
+   "repo_url": "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF",
+   "files": [
+    {
+     "path": "Qwen4-35B-A3B-QUASAR-Q4_K_M-00001-of-00002.gguf",
+     "size": 21539643680,
+     "sha256": "cceae21cfe5f9cf13d61abf84622bca7611230356bf7fca4c9466fbd37f9f45a",
+     "url": "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-QUASAR-Q4_K_M-00001-of-00002.gguf"
+    },
+    {
+     "path": "Qwen4-35B-A3B-QUASAR-Q4_K_M-00002-of-00002.gguf",
+     "size": 11520261056,
+     "sha256": "284ea28302b1c18dba1d0d30aa8cbdd687597cd55d829f044adaf967d1555172",
+     "url": "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-QUASAR-Q4_K_M-00002-of-00002.gguf"
+    }
+   ]
+  }
+ }
+}

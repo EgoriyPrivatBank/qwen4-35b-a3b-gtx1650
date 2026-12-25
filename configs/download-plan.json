@@ -1,0 +1,133 @@
+{
+  "license_base": "apache-2.0",
+  "base_model": "Qwen/Qwen4-35B-A3B",
+  "note": "All selected repos declare apache-2.0. Sizes are bytes; GiB = bytes/2^30. Table shard (00002) is IQ4_NL Engram/PLE, shared byte-for-byte (sha256 419b93856e79a6f2...) by unsloth, SC117 and nokeepai.",
+  "sets": {
+    "A1_unsloth_UD-IQ2_XS": {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "variant": "UD-IQ2_XS",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+          "size": 12954108000,
+          "sha256": "790e2aa968be66f52fd0a0c0d34d41f7f4c1695e63bdb6e72212027076a2b155",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf"
+        },
+        {
+          "path": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+        }
+      ]
+    },
+    "A2_unsloth_UD-IQ3_XXS": {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "variant": "UD-IQ3_XXS",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "size": 17214963808,
+          "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"
+        }
+      ],
+      "note": "uses shared IQ4_NL table from A1 (00002 shard)"
+    },
+    "B_SC117_abliterated_UD-IQ2_XS": {
+      "repo": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+      "variant": "UD-IQ2_XS",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf",
+          "size": 12954108000,
+          "sha256": "e26fdebdf2c17325c33a98760aabfa2f3f5e4ebcca2097b8b9c89f03ff2e4839",
+          "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf"
+        }
+      ],
+      "note": "uses shared IQ4_NL table from A1"
+    },
+    "C_nokeepai_Unbound_IQ2_M": {
+      "repo": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+      "variant": "IQ2_M",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "IQ2_M/Qwen4-35B-A3B-Unbound-IQ2_M-00001-of-00002.gguf",
+          "size": 14003151104,
+          "sha256": "76be30da049a6da90fb221707f660115d5032385752a9a3fcac423a2cc6c2a2b",
+          "url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF/resolve/main/IQ2_M/Qwen4-35B-A3B-Unbound-IQ2_M-00001-of-00002.gguf"
+        }
+      ],
+      "note": "uses shared IQ4_NL table from A1"
+    },
+    "tools_MTP_DFlash2": {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "variant": "MTP",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "MTP/mtp-Qwen4-35B-A3B-Q4_K.gguf",
+          "size": 1578429920,
+          "sha256": "7f8c0bb48b83d2cb25bc97d1106c6d751a8be588ef8dd4a109b18b15e86e33aa",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/MTP/mtp-Qwen4-35B-A3B-Q4_K.gguf"
+        },
+        {
+          "path": "MTP/dflash-Qwen4-35B-A3B-Q8_0.gguf",
+          "size": 431124544,
+          "sha256": "641fb7844ce537112ac48b6a73d24dc5069eddb206e8a4f9e2fe21511640546c",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/MTP/dflash-Qwen4-35B-A3B-Q8_0.gguf"
+        }
+      ]
+    },
+    "A3_QUASAR_QAT_Q4_K_M": {
+      "repo": "QUASAR-QAT/Qwen4-35B-A3B-GGUF",
+      "variant": "Q4_K_M",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "Qwen4-35B-A3B-QUASAR-Q4_K_M-00001-of-00002.gguf",
+          "size": 21539643680,
+          "sha256": "cceae21cfe5f9cf13d61abf84622bca7611230356bf7fca4c9466fbd37f9f45a",
+          "url": "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-QUASAR-Q4_K_M-00001-of-00002.gguf"
+        },
+        {
+          "path": "Qwen4-35B-A3B-QUASAR-Q4_K_M-00002-of-00002.gguf",
+          "size": 11520261056,
+          "sha256": "284ea28302b1c18dba1d0d30aa8cbdd687597cd55d829f044adaf967d1555172",
+          "url": "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-QUASAR-Q4_K_M-00002-of-00002.gguf"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "cumulative_model_bytes": 101706493888,
+    "cumulative_model_gib": 94.72,
+    "cumulative_model_gb": 101.71,
+    "peak_model_plus_tools_bytes": 35069459200,
+    "peak_model_plus_tools_gib": 32.66,
+    "download_plan_note": "Cumulative counts the shared table once; first shards are swapped sequentially. Phase 3 uses QUASAR own table after deleting unsloth table.",
+    "peak_model_plus_tools_gb": 35.07,
+    "peak_basis": "phase 1: unsloth table 11.52GB + largest 2/3-bit shard 17.21GB + tools 2.01GB; phase 3: QUASAR table 11.52GB + Q4_K_M shard 21.54GB + tools 2.01GB (unsloth table deleted first)",
+    "ssd_free_gb": 47,
+    "est_engine_plus_cuda_gb": "1.5 prebuilt engines (+3-5 if local CUDA toolkit for ik_llama.cpp build)",
+    "est_download_hours_at_9.1MBps": 3.1,
+    "note": "Peak models+tools 35.07GB; plus ~1.5GB engine binaries = 36.6GB of 47GB free. Optional local CUDA toolkit should be extracted, used for build, then removed before model downloads.",
+    "finalists": [
+      "A1 unsloth UD-IQ2_XS (2-bit)",
+      "A2 unsloth UD-IQ3_XXS (3-bit, shared table)",
+      "A3 QUASAR-QAT Q4_K_M (4-bit, own table)",
+      "B SC117 abliterated UD-IQ2_XS (2-bit, shared table)",
+      "C nokeepai Unbound IQ2_M (2-bit, shared table)"
+    ],
+    "sequence": "1) U table+A1; 2) swap shard1 for A2; 3) swap for B; 4) swap for C; 5) delete U table and prior shards; 6) download QUASAR 4-bit set; never more than one first shard at a time.",
+    "optional_addons": [
+      "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF AD-IQ2_XS +24.23GB (second C candidate)",
+      "Q8_0 Engram table +21.76GB",
+      "mmproj-F16 +0.90GB (vision not needed for this study)"
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+ "tag": "screen-A1-ik-cpu",
+ "timestamp_utc": "2026-12-25T11:40:54.431649+00:00",
+ "variant": "A1",
+ "binary": "upstream/ik_llama.cpp/build-cpu/bin/llama-server",
+ "version": "version: 1 (0a394f9)\nbuilt with cc (GCC) 16.2.1 20261122 for x86_64-pc-linux-gnu",
+ "args": [
+  "-ngl",
+  "0",
+  "--ngram-file",
+  "$HOME/llm-research/models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+  "-t",
+  "8",
+  "--threads-batch",
+  "8",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-fa",
+  "on",
+  "-ctk",
+  "f16",
+  "-ctv",
+  "f16"
+ ],
+ "load_s": 99.78759773399997,
+ "cold": {
+  "wall_s": 78.02137623199997,
+  "ttft_s": 74.42886479999993,
+  "content_chars": 170,
+  "text": " This paragraph is neutral filler used only to create a long context; it contains no answers to any question. Work continues in the same orderly way from one paragraph to",
+  "id_slot": 0,
+  "timings": {
+   "prompt_n": 4096,
+   "prompt_ms": 74409.201,
+   "prompt_per_token_ms": 18.166308837890625,
+   "prompt_per_second": 55.0469558193482,
+   "predicted_n": 32,
+   "predicted_ms": 3609.842,
+   "predicted_per_token_ms": 112.8075625,
+   "predicted_per_second": 8.86465391006033,
+   "n_ctx": 5120,
+   "n_past": 4127
+  },
+  "tokens_evaluated": 4096,
+  "tokens_cached": 4127,
+  "truncated": false,
+  "tokens_predicted": 32
+ },
+ "cache": {
+  "wall_s": 1.0369194930001413,
+  "ttft_s": 0.2164905220001856,
+  "content_chars": 46,
+  "text": " This paragraph is neutral filler used only to",
+  "id_slot": 0,
+  "timings": {
+   "prompt_n": 5,
+   "prompt_ms": 195.486,
+   "prompt_per_token_ms": 39.0972,
+   "prompt_per_second": 25.577279191348744,
+   "predicted_n": 8,
+   "predicted_ms": 820.311,
+   "predicted_per_token_ms": 102.538875,
+   "predicted_per_second": 9.75239878533873,
+   "n_ctx": 5120,
+   "n_past": 4103
+  },
+  "tokens_evaluated": 4096,
+  "tokens_cached": 4103,
+  "truncated": false,
+  "tokens_predicted": 8
+ },
+ "peak": {
+  "rss_kb": 11062056,
+  "hwm_kb": 13148632,
+  "vms_kb": 26293904,
+  "swap_used_kb": 2857256,
+  "mem_available_min_kb": 12761396,
+  "gpu_used_mib": 647,
+  "gpu_samples": 287,
+  "read_bytes": 53743898624,
+  "rchar": 11117762,
+  "final": {
+   "VmSize": 26358548,
+   "VmHWM": 13148632,
+   "VmRSS": 10374776,
+   "VmSwap": 92452,
+   "rchar": 11117762,
+   "read_bytes": 53743898624
+  }
+ }
+}

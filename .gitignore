@@ -1,0 +1,34 @@
+# Model weights and engine artifacts (large, downloaded separately)
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Downloaded binaries, source checkouts and local toolchains
+engines/
+upstream/
+.local/
+cuda-toolkit/
+*.tar.gz
+*.tar.xz
+*.zip
+*.zst
+*.deb
+*.rpm
+
+# Runtime logs, caches, local environments
+logs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.cache/
+*.log
+
+# Local scratch
+tmp/
+scratch/

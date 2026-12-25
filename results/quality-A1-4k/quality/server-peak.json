@@ -1,0 +1,19 @@
+{
+ "rss_kb": 11180656,
+ "hwm_kb": 11180656,
+ "vms_kb": 76328372,
+ "swap_used_kb": 11027712,
+ "mem_available_min_kb": 4045472,
+ "gpu_used_mib": 3327,
+ "gpu_samples": 11006,
+ "read_bytes": 156934295552,
+ "rchar": 79994571,
+ "final": {
+  "VmSize": 76328372,
+  "VmHWM": 11178656,
+  "VmRSS": 4297920,
+  "VmSwap": 8581840,
+  "rchar": 79994571,
+  "read_bytes": 156951158784
+ }
+}

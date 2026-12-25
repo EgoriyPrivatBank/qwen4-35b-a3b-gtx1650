@@ -1,0 +1,10 @@
+{
+ "configs": [
+  {"name": "ncmoe38-repack", "args": ["--n-cpu-moe", "38", "--repack"]},
+  {"name": "ncmoe40-repack", "args": ["--n-cpu-moe", "40", "--repack"]},
+  {"name": "ncmoe39-repack", "args": ["--n-cpu-moe", "39", "--repack"]},
+  {"name": "ncmoe38-repack-no-fa", "args": ["--n-cpu-moe", "38", "--repack", "--fa", "off"]},
+  {"name": "ncmoe38-repack-q8kv", "args": ["--n-cpu-moe", "38", "--repack", "--ctk", "q8_0", "--ctv", "q8_0"]},
+  {"name": "ncmoe38-repack-t4", "args": ["--n-cpu-moe", "38", "--repack", "--threads", "4"]}
+ ]
+}

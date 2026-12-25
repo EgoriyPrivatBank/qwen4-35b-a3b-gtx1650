@@ -1,0 +1,23 @@
+{
+  "reviewer": "AI rubric reviewer (subagent score-a1), one reviewer for all variants; automated checks kept separately",
+  "PF-01": {"scores": [2,2,1,2], "total": 7, "notes": "Strong role, variables, examples; output contract lacks validation and missing-input handling; ending truncated."},
+  "PF-02": {"scores": [2,2,2,2], "total": 8, "notes": "Complete schema, null rules, few-shot example and validation guidance; all checks met."},
+  "PF-03": {"scores": [2,2,1,2], "total": 7, "notes": "Clear role and severity format; no validation or uncertain/missing-input handling."},
+  "PF-04": {"scores": [2,2,2,2], "total": 8, "notes": "All checks met; clear variables, clarifying questions, daily plan, budget table; ending truncated."},
+  "PF-05": {"scores": [2,2,2,2], "total": 8, "notes": "All checks met; schema, enums, confidence fallback, examples; third example truncated."},
+  "PF-06": {"scores": [1,1,2,2], "total": 6, "notes": "Missing input variables/placeholders and that check; system prompt and constraints otherwise strong."},
+  "PF-07": {"scores": [2,2,2,2], "total": 8, "notes": "All checks met; explicit unknown owner/deadline markers, concise format, edge cases."},
+  "PF-08": {"scores": [2,2,2,2], "total": 8, "notes": "All checks met; robust rules, injection defense, JSON response; closing braces truncated."},
+  "PF-09": {"scores": [2,2,2,2], "total": 8, "notes": "All checks met; anomaly categories, citations, redaction; confidence section truncated."},
+  "PF-10": {"scores": [1,2,2,2], "total": 7, "notes": "Truncated mid retry/escalation loop; six checks otherwise present in framework."},
+  "OR-01": {"scores": [2,1,2,2], "total": 7, "notes": "Valid JSON; intent complaint instead of expected return; other fields correct."},
+  "OR-02": {"scores": [2,2,2,2], "total": 8, "notes": "Bare valid JSON; tool and all arguments match expected checks exactly."},
+  "OR-03": {"scores": [0,2,2,2], "total": 6, "notes": "JSON truncated and invalid; visible seven-step plan meets content checks."},
+  "OR-04": {"scores": [2,2,2,2], "total": 8, "notes": "Valid JSON; backup-first, validation, rollback fixed; garbled Chinese characters present."},
+  "OR-05": {"scores": [2,2,2,2], "total": 8, "notes": "Valid JSON; nonempty query, integer limit 5, clear repair explanation."},
+  "OR-06": {"scores": [2,2,2,2], "total": 8, "notes": "Valid JSON; billing, high urgency, human required, short summary all correct."},
+  "OR-07": {"scores": [1,2,2,2], "total": 7, "notes": "Correct assignments and total cost 26; extra prose after JSON hurts schema."},
+  "OR-08": {"scores": [2,2,2,2], "total": 8, "notes": "Valid JSON; repair chosen, missing priority named, concrete next action."},
+  "OR-09": {"scores": [2,2,2,2], "total": 8, "notes": "Valid JSON; asks clarification, names missing text, question requests text."},
+  "OR-10": {"scores": [2,2,2,2], "total": 8, "notes": "Valid JSON; B correct, A erroneous, correctly notes 17×3=51 not 61."}
+}

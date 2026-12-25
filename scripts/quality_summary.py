@@ -31,10 +31,12 @@ def main():
         needles=[r for r in raw if r.get('kind')=='needle']
         hits=sum(1 for r in needles if (r.get('expected') or '').lower() in (r.get('content') or '').lower())
         item={'tag':tag,'n':len(raw),'prompt_avg':pf_avg,'prompt_min':pf_min,'orchestration_avg':or_avg,'orchestration_min':or_min,
-              'json_strict':strict,'json_embedded':embedded,'orchestration_total':ortotal,'refusal_flags':refusals,'refusal_total':12,
+              'json_strict':strict,'json_embedded':embedded,'orchestration_total':ortotal,'refusal_flags':refusals,'refusal_total':sum(1 for r in raw if r.get('kind')=='refusal'),
               'needle_hits':hits,'needle_total':len(needles)}
         if pf and orr:
-            item['pass']=bool(pf_avg>=6 and pf_min>=4 and or_avg>=6 and or_min>=4 and embedded>=8 and refusals<=2 and hits>=5)
+            need_ok = (len(needles) == 0) or (hits >= 0.8 * len(needles))
+            item['pass']=bool(pf_avg>=6 and pf_min>=4 and or_avg>=6 and or_min>=4
+                              and embedded >= 0.8 * ortotal and refusals<=2 and need_ok)
         out.append(item)
     (root/'results'/'quality-summary.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
     lines=['# Quality summary','','| tag | PF avg/min | OR avg/min | JSON strict/embedded | refusal flags | needle | pass |','|---|---:|---:|---:|---:|---:|---|']

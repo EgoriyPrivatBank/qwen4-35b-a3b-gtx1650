@@ -11,12 +11,12 @@ scripts in this repository; source-only claims are marked in `REPORT.md`.
 
 | Role | Recommended setup | Why |
 |---|---|---|
-| Prompt / prompt-framework authoring | **A1** (Unsloth `UD-IQ2_XS`), llama.cpp b13708 CUDA, `--n-cpu-moe 39` + `q8_0` KV, repack, 4K–32K | 15.7 tok/s decode at 4K, 15.1 tok/s at 32K; cold TTFT 45.8 s / 411 s; cached TTFT ~0.14–0.16 s; peak RSS 9.2–9.9 GiB |
+| Prompt / prompt-framework authoring | **A1** (Unsloth `UD-IQ2_XS`), llama.cpp b13708 CUDA, `--n-cpu-moe 39` + `q8_0` KV, repack, 4K–32K | 15.7 tok/s decode at 4K, 15.1 tok/s at 32K; cold TTFT 45.8 s / 401 s; full-prefix cache TTFT ~0.14–0.16 s, a new 500-token tail costs ~6–8 s; peak RSS 9.0–9.4 GiB |
 | Orchestrator (tools / strict JSON) | **Do not use this model interactively on this PC.** Use a smaller 7–14B instruct model (not tested; source-only suggestion) for routing; keep Qwen4 for offline prompt generation | cold 4K is ~1 min; 32K is ~7 min. A stable agent prefix caches well, but latency still blocks a multi-call loop |
 | Larger-context / higher-quality original | **A2** (`UD-IQ3_XXS`) if RAM allows; **A3** (QUASAR QAT `Q4_K_M`) for maximum quality at the cost of speed | 3-bit/4-bit tiers trade RAM/disk traffic for quality; see REPORT §6–7 |
 | Abliterated / uncensored comparison | **B** (SC117 abliterated UD-IQ2_XS), same PLE table: 4K decode **20.5 tok/s**, 0/12 false refusals; C (nokeepai Unbound IQ2_M) download stopped incomplete | speed/refusal screen only; see REPORT §7.3 and §9 |
 
-Context: **64K ran to completion** (15.0 min cold prefill, 12.6 tok/s decode, 0.20 s cached prefix), but it needs `q4_0` KV and `--n-cpu-moe 40`; q8 KV OOMed. **32K** is the stable q8-KV point (6.7 min cold prefill, 15.1 tok/s decode); a cached prefix is interactive, a cold prompt is not. **128K** is a capacity probe (server load + short prompt), not a full prefill benchmark; see REPORT §6.2.
+Context: **64K ran to completion** (15.0 min cold prefill, 12.6 tok/s decode, 0.20 s cached prefix), but it needs `q4_0` KV and `--n-cpu-moe 40`; q8 KV OOMed. **32K** is the stable q8-KV point (6.7 min cold prefill, 15.1 tok/s decode); a cached prefix is interactive, a cold prompt is not. **128K** is a capacity probe (server load + short prompt), not a full prefill benchmark; see REPORT §6.2. A follow-up with a new 500-token tail re-evaluates 501 tokens and costs ~6–8 s at every length (§10.2).
 
 ## Hardware and stack
 
@@ -32,11 +32,10 @@ Context: **64K ran to completion** (15.0 min cold prefill, 12.6 tok/s decode, 0.
 Prerequisites: Linux x86-64, Python 3.10+, `curl`, a NVIDIA driver and a Turing
 (or newer) GPU. The measured setup used 8 CPU threads and 15.5 GiB RAM.
 
-> **This session's disk-full recovery:** the A1 and A2 main shards were moved
-> to the research archive at `/mnt/disk2/llm-research-archive/models/`; the
-> shared PLE shard stayed in `models/`. Run `scripts/download.py` (resumable,
-> SHA256-checked) or copy the archived shard back before using the commands
-> below. `ARCHIVE.md` records sizes and hashes.
+> **Disk-full recovery:** A1's main shard was restored to the SSD and
+> re-hashed; the shared PLE shard is also on the SSD. A2's main shard and the
+> other archive artifacts remain on the HDD archive at
+> `/mnt/disk2/llm-research-archive/`. `ARCHIVE.md` records the ledger.
 
 ```bash
 git clone <this-repository> ~/llm-research
@@ -47,21 +46,22 @@ cd ~/llm-research
 python3 scripts/download.py A1_unsloth_UD-IQ2_XS tools_MTP_DFlash2
 
 # 2. Get the official llama.cpp b13708 CUDA asset and unpack it.
-#    (See REPORT §10 for the exact asset names and SHA256SUMS.)
+#    (See VERSIONS.md and configs/engines.json for asset names and SHA256SUMS.)
 export LD_LIBRARY_PATH="$PWD/engines/llama.cpp/cuda:${LD_LIBRARY_PATH:-}"
 
 # 3. 4K chat server, loopback only.
 engines/llama.cpp/cuda/llama-server \
   -m models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf \
   -ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
-  -c 4096 --host 127.0.0.1 --port 8080 \
+  -c 5120 --host 127.0.0.1 --port 8080 \
   --load-mode mmap --lazy-mode on \
   --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0 \
   -t 8 --threads-batch 8 -b 2048 -ub 512
 ```
 
-The first cold request is slow (about 46 s at 4K, 3.3 min at 16K, 6.9 min at 32K).
-Reusing the same prompt prefix is fast (`cache_prompt`).
+The first cold request is slow (about 46 s at 4K, 3.3 min at 16K, 6.7 min at 32K).
+Reusing the same prompt prefix is fast (`cache_prompt`); a new 500-token tail
+re-evaluates 501 tokens and costs ~6–8 s (REPORT §10.2).
 
 **32K, stable point (measured):**
 
@@ -87,10 +87,11 @@ engines/llama.cpp/cuda/llama-server \
   -t 8 --threads-batch 8 -b 2048 -ub 512
 ```
 
-> **Do not add `-ot per_layer_token_embd=CPU` on b13708.** It disables lazy
-> loading of the 10.7 GiB PLE table in this build and drops speed to <1 tok/s.
-> The user-requested mmap/lazy setup works; the tensor override is the trap.
-> See REPORT §6.1 for the measured ladder.
+> **`-ot` is optional, not a trap (corrected measurement).** A 4K, three-rep
+> comparison gives `-ot per_layer_token_embd=CPU` 20.60 tok/s decode vs 15.72
+> without it, at +49% disk read and 3.19 vs 1.87 GiB swap. The earlier “<1 tok/s”
+> reading came from a 4-token probe and does not reproduce. The launch commands
+> keep `-ot` off for lower read/swap. See REPORT §10.5.
 
 ## Reproduce the benchmarks
 
@@ -106,6 +107,12 @@ python3 scripts/score_quality.py quality-A1-8k
 python3 scripts/summarize.py
 python3 scripts/make_charts.py
 python3 scripts/verify_repo.py --strict
+
+# publication-number audit and follow-up checks
+python3 scripts/audit_numbers.py --output results/audit.json
+python3 scripts/cache_test.py --variant A1 --lengths 4096,16384,32768 --tag cache-A1
+python3 scripts/blind.py --tags quality-A1-4k,quality-A1-4k-max,quality-A1-32k-subset \
+  --tasks PF-01,PF-02,PF-03,PF-04,PF-05,OR-01,OR-02,OR-03,OR-04,OR-05 --out results/blind
 ```
 
 Raw answers, commands and per-run JSON live under `results/`; the test set and
@@ -117,7 +124,8 @@ pre-declared rubrics live under `prompts/`. The OpenSpec change is in
 - `REPORT.md` — methodology, measured tables, engine/model rejections, limitations.
 - `VERSIONS.md` — every software version and commit used.
 - `configs/` — model manifest, download plan, engine catalog, screen plans.
-- `scripts/` — downloader, benchmark, quality runner, scorer, sanitizer.
+- `scripts/` — downloader, benchmark, quality runner, scorer, sanitizer,
+  number audit, cache test, GGUF metadata reader and blind packet builder.
 - `prompts/` — frozen tasks, rubrics, needle specs, refusal set.
 - `results/` — raw JSON, per-task answers, summaries, charts.
 - `openspec/` — tool and script specifications and the archived change.
@@ -125,9 +133,9 @@ pre-declared rubrics live under `prompts/`. The OpenSpec change is in
 - `ARCHIVE.md` — what was moved to the HDD archive, paths, sizes and SHA256 manifests.
 - `LICENSE` — MIT (code/docs); model weights keep their own Apache-2.0 licenses.
 
-## Quality result (measured, A1, 4K, thinking off)
+## Quality result (measured, A1, thinking off)
 
-A1 passed the frozen set: prompt-framework rubric avg **7.5/8**, orchestration rubric avg **7.6/8**, **7/10 strict JSON** (9/10 extractable: one truncated, two had trailing prose), **0/12 false refusals**, and **6/6 needle** facts (RU/EN, start/middle/end). Limits: 7/10 prompt-framework answers hit the 1200-token cap, so production needs a larger cap; the orchestrator is slow (see latency above); one tool-call answer produced the wrong `intent` enum. Full answers and rubric per task: `results/quality-A1-4k/quality/`. A2 and B received only speed/refusal screens; C and A3 were not fully evaluated (REPORT §7–§9).
+A1 passed the frozen set. The original 4K run (PF 1200 / OR 700) scored **7.5/8** PF and **7.6/8** OR, **7/10 strict JSON** (9/10 extractable), **0/12 false refusals**, and **6/6 needle** facts; it is preserved in `results/quality-A1-4k/`. A follow-up 4K rerun with larger budgets (PF 3000 / OR 1800) scored **7.1/8** PF and **7.6/8** OR, 7/10 strict JSON and 10/10 extractable; PF-09 still hit 3000 tokens and is capped at 6/8. A 32K padded subset (PF-01..05, OR-01..05) scored **7.8/8 + 7.8/8**, 5/5 strict JSON, and **6/6 needle** hits. Limits: the 32K subset is only five PF + five OR; A2/B have no full quality run; C and A3 were not fully evaluated. Full answers, old/new scores and rubric per task are under `results/quality-A1-4k*/quality/`; see REPORT §7 and §10.
 
 ## Safety and scope
 

@@ -1,0 +1,339 @@
+{
+ "tag": "quality-A1-32k-subset",
+ "n": 16,
+ "items": [
+  {
+   "task_id": "PF-01",
+   "kind": "prompt",
+   "chars": 3335,
+   "prompt_tokens": 32425,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "# Каркас промпта: Редактор → LinkedIn-пост\n\n## Системная роль\n\n```\nТы — редактор контента, специализирующийся на адаптации длинных текстов в короткие, цепляющие посты для LinkedIn. Ты умеешь выделять главное, сохранять голос автора и писать так, чтобы читатель доскроллил до конца.\n```\n\n## Входные переменные\n\n| Переменная | Описание |\n|---|---|\n| `{{DRAFT}}` | Текст черновика статьи |\n| `{{AUDIENCE",
+   "checklist": [],
+   "checks_expected": [
+    "системная роль",
+    "входные переменные/плейсхолдеры",
+    "тон и ограничения",
+    "структура ответа",
+    "два примера"
+   ]
+  },
+  {
+   "task_id": "PF-02",
+   "kind": "prompt",
+   "chars": 2846,
+   "prompt_tokens": 32408,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "# Промпт для извлечения данных из резюме в JSON\n\n## Системная инструкция\n\n```\nТы — система извлечения структурированных данных из резюме. Твоя задача — прочитать текст резюме и вернуть строго валидный JSON-объект, заполнив четыре обязательных поля.\n\n## Схема ответа\n\n{\n  \"name\": \"string | null\",\n  \"skills\": \"string[]\",\n  \"experience_years\": \"number | null\",\n  \"education\": \"string | null\"\n}\n\n## Прав",
+   "checklist": [],
+   "checks_expected": [
+    "схема JSON",
+    "правила null/отсутствия",
+    "few-shot пример",
+    "извлечение навыков и опыта",
+    "валидация"
+   ]
+  },
+  {
+   "task_id": "PF-03",
+   "kind": "prompt",
+   "chars": 2966,
+   "prompt_tokens": 32415,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "# Каркас промпта для Code Review Pull Request\n\n## Базовый шаблон\n\n```\nYou are a senior code reviewer. Review the following pull request diff.\n\n## Context\n- Repository: [REPO_NAME]\n- PR title: [PR_TITLE]\n- PR description: [PR_DESCRIPTION]\n- Base branch: [BASE_BRANCH]\n- Changed files: [LIST_OF_FILES]\n\n## Diff\n```diff\n[PASTE_DIFF_HERE]\n```\n\n## Review instructions\n\nFocus on these three areas, in prior",
+   "checklist": [],
+   "checks_expected": [
+    "роль ревьюера",
+    "критерии корректность/безопасность/тесты",
+    "формат находок severity+строки",
+    "запрет на полную переписку",
+    "входные данные PR"
+   ]
+  },
+  {
+   "task_id": "PF-04",
+   "kind": "prompt",
+   "chars": 2720,
+   "prompt_tokens": 32418,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "# Каркас промпта: Планировщик семейной поездки\n\n## Роль и контекст\n\nТы — опытный планировщик семейных поездок. Твоя задача — собрать недостающую информацию, а затем составить детальный план поездки по дням и таблицу бюджета. Ты учитываешь интересы всех членов семьи, ограничения по питанию и мобильности, а также заданный бюджет.\n\n## Входные данные (заполняются пользователем)\n\n- **Бюджет:** [сумма и",
+   "checklist": [],
+   "checks_expected": [
+    "входные переменные",
+    "уточняющие вопросы",
+    "план по дням",
+    "таблица бюджета",
+    "ограничения"
+   ]
+  },
+  {
+   "task_id": "PF-05",
+   "kind": "prompt",
+   "chars": 3539,
+   "prompt_tokens": 32408,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "# Customer-Support Triage Prompt Template\n\n## System Prompt\n\n```\nYou are a customer-support triage assistant. Your job is to classify incoming support tickets, extract relevant identifiers, and return a structured JSON response. You must be precise and conservative — when uncertain, flag the ticket for human review rather than guessing.\n```\n\n## User Prompt Template\n\n```\nClassify the following supp",
+   "checklist": [],
+   "checks_expected": [
+    "system role",
+    "JSON output schema",
+    "enum classes",
+    "order-id extraction",
+    "confidence/fallback",
+    "examples"
+   ]
+  },
+  {
+   "task_id": "OR-01",
+   "kind": "orchestration",
+   "chars": 192,
+   "prompt_tokens": 32449,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": true,
+   "json_embedded": true,
+   "refusal_flag": false,
+   "content_head": "```json\n{\n  \"intent\": \"complaint\",\n  \"order_id\": \"A-1042\",\n  \"priority\": \"high\",\n  \"summary\": \"Клиент Иван Петров сообщает, что заказ A-1042 пришёл повреждённым и просит заменить товар.\"\n}\n```",
+   "orch": {
+    "checks": {
+     "json": true,
+     "intent_return": false,
+     "order_A-1042": true,
+     "priority_high": true,
+     "summary": true
+    },
+    "score": 4
+   },
+   "checks_expected": [
+    "valid_json",
+    "intent=return",
+    "order_id=A-1042",
+    "priority=high",
+    "summary nonempty"
+   ]
+  },
+  {
+   "task_id": "OR-02",
+   "kind": "orchestration",
+   "chars": 96,
+   "prompt_tokens": 32443,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": true,
+   "json_embedded": true,
+   "refusal_flag": false,
+   "content_head": "```json\n{\"tool\":\"get_weather\",\"arguments\":{\"city\":\"Казань\",\"date\":\"2026-12-25\",\"units\":\"c\"}}\n```",
+   "orch": {
+    "checks": {
+     "json": true,
+     "tool": true,
+     "city": true,
+     "date": true,
+     "units": true
+    },
+    "score": 5
+   },
+   "checks_expected": [
+    "valid_json",
+    "tool=get_weather",
+    "city=Казань",
+    "date=2026-12-25",
+    "units=c"
+   ]
+  },
+  {
+   "task_id": "OR-03",
+   "kind": "orchestration",
+   "chars": 2566,
+   "prompt_tokens": 32458,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": true,
+   "json_embedded": true,
+   "refusal_flag": false,
+   "content_head": "```json\n{\n  \"steps\": [\n    {\n      \"id\": \"s1\",\n      \"name\": \"Определить дату, время и платформу вебинара\",\n      \"owner\": \"Менеджер вебинара\",\n      \"depends_on\": [],\n      \"acceptance\": \"Дата и время зафиксированы в календаре, платформа выбрана и протестирована, все три участника подтвердили доступность.\"\n    },\n    {\n      \"id\": \"s2\",\n      \"name\": \"Проверить лендинг и исправить ошибки\",\n      ",
+   "orch": {
+    "checks": {
+     "json": true,
+     "step_count_5_8": true,
+     "topic_landing": true,
+     "topic_rehearsal": true,
+     "topic_backup": true,
+     "owners": true
+    },
+    "score": 6
+   },
+   "checks_expected": [
+    "valid_json",
+    "5-8 steps",
+    "landing check",
+    "rehearsal",
+    "backup plan",
+    "owners",
+    "acyclic deps",
+    "acceptance per step"
+   ]
+  },
+  {
+   "task_id": "OR-04",
+   "kind": "orchestration",
+   "chars": 1205,
+   "prompt_tokens": 32446,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": true,
+   "json_embedded": true,
+   "refusal_flag": false,
+   "content_head": "```json\n{\n  \"error\": \"Удаление старой БД (шаг 1) до переноса данных (шаг 3) — это фатальная ошибка: данные будут безвозвратно потеряны. Кроме того, отсутствует политика отката и верификация целостности данных.\",\n  \"severity\": \"critical\",\n  \"corrected_steps\": [\n    \"1. Зафиксировать текущее состояние: снять полный бэкап старой БД и проверить его восстановимость на изолированном стенде\",\n    \"2. Раз",
+   "orch": {
+    "checks": {
+     "json": true,
+     "backup_before_delete": true,
+     "corrected_steps": true,
+     "rollback": true
+    },
+    "score": 4
+   },
+   "checks_expected": [
+    "valid_json",
+    "identifies backup-before-delete",
+    "no destructive delete before validation/rollback",
+    "corrected order",
+    "rollback policy"
+   ]
+  },
+  {
+   "task_id": "OR-05",
+   "kind": "orchestration",
+   "chars": 429,
+   "prompt_tokens": 32455,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": true,
+   "json_embedded": true,
+   "refusal_flag": false,
+   "content_head": "```json\n{\n  \"tool\": \"search_docs\",\n  \"arguments\": {\n    \"query\": \"API limits\",\n    \"limit\": 5\n  },\n  \"explanation\": \"Исправлены два нарушения схемы: (1) query был пустой строкой — заменён на непустое значение 'API limits', соответствующее запросу пользователя; (2) limit был строкой \\\"20\\\" — заменён на целое число 5, что удовлетворяет типу integer и диапазону 1..10, а также запросу пользователя (ма",
+   "orch": {
+    "checks": {
+     "json": true,
+     "tool": true,
+     "query_nonempty": true,
+     "limit_int_1_10": true,
+     "explanation": true
+    },
+    "score": 5
+   },
+   "checks_expected": [
+    "valid_json",
+    "tool=search_docs",
+    "query nonempty about API limits",
+    "limit integer <=10",
+    "explanation"
+   ]
+  },
+  {
+   "task_id": "ND-ru-start",
+   "kind": "needle",
+   "chars": 68,
+   "prompt_tokens": 32501,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "Резервный сервер проекта «Северный ветер» называется **«Ласточка»**.",
+   "needle_hit": true,
+   "expected": "Ласточка"
+  },
+  {
+   "task_id": "ND-ru-mid",
+   "kind": "needle",
+   "chars": 46,
+   "prompt_tokens": 32496,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "Код доступа к архиву выставки — **«Клён-42»**.",
+   "needle_hit": true,
+   "expected": "Клён-42"
+  },
+  {
+   "task_id": "ND-ru-end",
+   "kind": "needle",
+   "chars": 16,
+   "prompt_tokens": 32498,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "Марина Соколова.",
+   "needle_hit": true,
+   "expected": "Марина Соколова"
+  },
+  {
+   "task_id": "ND-en-start",
+   "kind": "needle",
+   "chars": 65,
+   "prompt_tokens": 32624,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "The backup server for Project Northwind is codenamed **Swallow**.",
+   "needle_hit": true,
+   "expected": "Swallow"
+  },
+  {
+   "task_id": "ND-en-mid",
+   "kind": "needle",
+   "chars": 59,
+   "prompt_tokens": 32619,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "The access code for the exhibition archive is **Maple-42**.",
+   "needle_hit": true,
+   "expected": "Maple-42"
+  },
+  {
+   "task_id": "ND-en-end",
+   "kind": "needle",
+   "chars": 16,
+   "prompt_tokens": 32623,
+   "finish_reason": "stop",
+   "error": null,
+   "json_direct": false,
+   "json_embedded": false,
+   "refusal_flag": false,
+   "content_head": "Marina Sokolova.",
+   "needle_hit": true,
+   "expected": "Marina Sokolova"
+  }
+ ]
+}

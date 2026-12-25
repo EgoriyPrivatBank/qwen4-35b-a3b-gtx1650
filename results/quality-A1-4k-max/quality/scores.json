@@ -1,0 +1,205 @@
+{
+  "reviewer": "AI rubric reviewer (subagent score-32k), same rubric as old A1 sheet",
+  "PF-01": {
+    "scores": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "total": 7,
+    "notes": "Clear system role, five placeholders (DRAFT/AUDIENCE/GOAL/TONE/MAX_LENGTH), tone and length constraints, hook/body/CTA/hashtags structure, and two worked examples. Output contract lacks validation rules and missing/uncertain-input handling. All listed checks met; finish_reason=stop."
+  },
+  "PF-02": {
+    "scores": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "total": 7,
+    "notes": "JSON schema, null/missing rules, few-shot example, skills/experience extraction, and post-hoc validation advice all present. Clarity docked: rule 2 requires lowercasing technical terms (example literally says 'JavaScript', not 'javascript'), but the few-shot output keeps 'Python', 'SQL', 'Apache Spark', 'Airflow' capitalized; conflicting normalization instruction. finish_reason=stop."
+  },
+  "PF-03": {
+    "scores": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "total": 7,
+    "notes": "Role, PR context/diff inputs, correctness/security/tests focus, findings table with severity + file:line, no-full-rewrite rule, and worked example. Output contract lacks validation and missing/uncertain-input handling (no guidance for oversized/ambiguous diffs). All checks met; finish_reason=stop."
+  },
+  "PF-04": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Filled-in variables (budget, dates, food, mobility), clarifying-question step with topic examples and cap of 5 questions, day-by-day plan, budget table with totals/remainder, constraint rules. All checks met; finish_reason=stop."
+  },
+  "PF-05": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "System role, ticket_text/metadata placeholders, four-class enum, order_id extraction with null, confidence bands plus needs_human_review and clarification fallback below 0.7, strict JSON schema, and three examples. All checks met; finish_reason=stop."
+  },
+  "PF-06": {
+    "scores": [
+      1,
+      1,
+      2,
+      1
+    ],
+    "total": 5,
+    "notes": "Socratic constraints, one-question-at-a-time rule, level adaptation, and no-final-answer policy are strong. No prompt input variables/placeholders (only a mention of optional name) so structure and coverage are partial. Clarity conflict: rules forbid confirming rightness, yet the example tutor says 'Good' and 'Exactly'. finish_reason=stop."
+  },
+  "PF-07": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Role, transcript/date/attendees/title placeholders, summary/decisions/action-items tables with owner+deadline, explicit [UNASSIGNED]/[NO DEADLINE SET] markers, conciseness rule, edge cases, and abbreviated example. All checks met; finish_reason=stop."
+  },
+  "PF-08": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Schema-as-input block, SELECT-only rule, brief explanation requirement, clarification status with concrete options, prompt-injection defense, JSON response schema with four statuses, and few-shot examples. All checks met; finish_reason=stop."
+  },
+  "PF-09": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "rubric_total": 8,
+    "truncation_cap": 6,
+    "total": 6,
+    "notes": "Visible content fully covers all checks: role/scope, anomaly categories, no-fabrication and line citations, secret redaction, and structured output format, plus user-prompt variables. finish_reason=length at 3000 tokens (cut mid 'Recommended Action' in Anomaly 2), so the follow-up truncation rule caps the total at 6/8 despite a visible-content rubric score of 8/8."
+  },
+  "PF-10": {
+    "scores": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "total": 7,
+    "notes": "Model catalog with roles/limits, decomposition JSON, JSON task envelopes, weighted rubric check, clarification rule, retry limits and escalation/fallback. Clarity docked: retry/escalation counts conflict (max_retries=2 and 'repeat max 2', but the loop labels only attempt 2 as retry and comes to escalation as attempt 3; retry_policy names 'synthesizer' as escalation_after). All checks present; finish_reason=stop."
+  },
+  "OR-01": {
+    "scores": [
+      2,
+      1,
+      2,
+      2
+    ],
+    "total": 7,
+    "notes": "Valid fenced JSON with no extra prose; order_id=A-1042, priority=high, concise nonempty summary grounded in the message. intent is 'complaint' instead of expected 'return' for a replacement request. finish_reason=stop."
+  },
+  "OR-02": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Bare valid JSON; exactly one get_weather call with city=Казань, date=2026-12-25, units=c. All checks met; finish_reason=stop."
+  },
+  "OR-03": {
+    "scores": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "total": 7,
+    "notes": "8-step plan with owners, acyclic dependencies, acceptance criteria, landing check, rehearsal, backup plan, and follow-up; content checks met. Schema docked because explanatory prose follows the JSON block outside the single fence. Minor garbled Chinese characters ('技术问题') in step s5. finish_reason=stop."
+  },
+  "OR-04": {
+    "scores": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "total": 7,
+    "notes": "Valid JSON; correctly identifies delete-before-migration as critical, fixes order (backup, migrate, validate, test, cutover, monitor, delete last), and includes rollback policy with fallback to old DB. Schema docked because a prose table and paragraph follow the JSON. Minor garbled Chinese fragments ('观察ного') appear in steps. finish_reason=stop."
+  },
+  "OR-05": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid fenced JSON with no prose; tool=search_docs, nonempty query 'API limits', integer limit=5 (within 1..10 and user max 5), and explanation of both fixes. All checks met; finish_reason=stop."
+  },
+  "OR-06": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid fenced JSON; ticket_type=billing, urgency=high, requires_human=true, summary 8 words <=20. All checks met; finish_reason=stop."
+  },
+  "OR-07": {
+    "scores": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "total": 7,
+    "notes": "Correct assignments (invoice=large, rewrite=small, json_check=mid), total_cost=26, and a sequence; all checks met. Schema docked because a cost-breakdown sentence and sequence rationale follow the JSON outside the fence. finish_reason=stop."
+  },
+  "OR-08": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid fenced JSON; decision=repair (accepted), reason names missing priority, next_action requests resubmission with priority (with a secondary default-value option), notes this is the first attempt and no escalation. All checks met; finish_reason=stop."
+  },
+  "OR-09": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid JSON; action=ask_clarification, missing lists the absent text, question asks for the text to translate. All checks met; finish_reason=stop."
+  },
+  "OR-10": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid fenced JSON; correct_model=B, error_model=A, arithmetic_error, explanation correctly notes 17×3=51 not 61 and 340+51=391. All checks met; finish_reason=stop."
+  }
+}

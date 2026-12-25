@@ -1,0 +1,61 @@
+{
+  "note": "Load failures and their exact log messages. These are not timed runs. Paths are relative to the repository root and were read from the listed logs.",
+  "runs": [
+    {
+      "tag": "A1-35-smoke",
+      "length": 4096,
+      "result": "load failed",
+      "error": "allocating 3204.47 MiB on device 0: cudaMalloc failed: out of memory",
+      "log": "logs/A1-35-smoke/server-4096.log"
+    },
+    {
+      "tag": "A1-ncmoe37-q8kv-b512",
+      "length": 4096,
+      "result": "load failed",
+      "error": "allocating 196.99 MiB on device 0: cudaMalloc failed: out of memory",
+      "log": "logs/A1-ncmoe37-q8kv-b512/server-4096.log"
+    },
+    {
+      "tag": "A1-ncmoe37-smoke",
+      "length": 4096,
+      "result": "load failed",
+      "error": "CUDA error: the resource allocation failed (cublasCreate_v2)",
+      "log": "logs/A1-ncmoe37-smoke/server-4096.log"
+    },
+    {
+      "tag": "A1-ncmoe38-q8kv-32k",
+      "length": 32768,
+      "result": "load failed",
+      "error": "allocating 198.89 MiB on device 0: cudaMalloc failed: out of memory",
+      "log": "logs/A1-ncmoe38-q8kv-32k/server-32768.log"
+    },
+    {
+      "tag": "A1-mtp-4k",
+      "length": 4096,
+      "result": "load failed",
+      "error": "allocating 64.03 MiB on device 0: cudaMalloc failed: out of memory",
+      "log": "logs/A1-mtp-4k/server-4096.log"
+    },
+    {
+      "tag": "A1-64k-q8kv",
+      "length": 65536,
+      "result": "load failed",
+      "error": "allocating 680.00 MiB on device 0: cudaMalloc failed: out of memory (KV cache)",
+      "log": "logs/smoke/server-A1-64k-q8kv.log"
+    },
+    {
+      "tag": "A2-smoke-39",
+      "length": 4096,
+      "result": "load failed",
+      "error": "CUDA error: out of memory",
+      "log": "logs/A2-smoke-39/server-4096.log"
+    },
+    {
+      "tag": "A2-smoke-39-norepack",
+      "length": 4096,
+      "result": "load failed",
+      "error": "CUDA error: out of memory",
+      "log": "logs/A2-smoke-39-norepack/server-4096.log"
+    }
+  ]
+}

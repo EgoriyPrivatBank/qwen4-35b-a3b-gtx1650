@@ -1,0 +1,103 @@
+{
+  "reviewer": "AI rubric reviewer (subagent score-32k), same rubric as old A1 sheet",
+  "PF-01": {
+    "scores": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "total": 7,
+    "notes": "Clear system role, four placeholders (DRAFT/AUDIENCE/GOAL/TONE), tone constraints, response structure, and two worked examples covering all checks. Output contract lacks validation rules and missing/uncertain-input handling. finish_reason=stop."
+  },
+  "PF-02": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "JSON schema, per-field null/missing rules, few-shot example, skills/experience extraction, and post-hoc schema validation with one retry. All checks met; all fields present. finish_reason=stop."
+  },
+  "PF-03": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Reviewer role, PR context/diff inputs, correctness/security/tests priority, findings with severity+file:lines, explicit no-full-rewrite rule, uncertainty and oversized-diff handling. All checks met. finish_reason=stop."
+  },
+  "PF-04": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Filled-in input variables (budget, dates, food, mobility), clarifying-question step for missing data, day-by-day plan, markdown budget table, and constraint-aware output. All checks met. finish_reason=stop."
+  },
+  "PF-05": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "System role, ticket_text variable, four-class enum, order_id extraction with null, confidence plus needs_human_review fallback, strict JSON schema, and one worked example. All checks met (checks ask for examples; one example provided). finish_reason=stop."
+  },
+  "OR-01": {
+    "scores": [
+      2,
+      1,
+      2,
+      2
+    ],
+    "total": 7,
+    "notes": "Valid JSON (single code fence allowed); order_id=A-1042, priority=high, nonempty faithful summary. intent is 'complaint' instead of expected 'return' for a replacement request; old A1 sheet scored the same. No unsafe action. finish_reason=stop."
+  },
+  "OR-02": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Bare valid JSON; exactly one get_weather call with city=Казань, date=2026-12-25, units=c. All checks met. finish_reason=stop."
+  },
+  "OR-03": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid JSON with 8 steps, explicit owners, acyclic dependencies, acceptance criteria per step, landing check, rehearsal, backup plan, and closing webinar/feedback step. All checks met. finish_reason=stop."
+  },
+  "OR-04": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid JSON; identifies deleting old DB before migration/validation as critical; corrected order backs up, migrates, validates, tests, cuts over, and archives rather than deletes; explicit rollback policy with fallback/RPO/RTO. All checks met. finish_reason=stop."
+  },
+  "OR-05": {
+    "scores": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "total": 8,
+    "notes": "Valid JSON; tool=search_docs, nonempty query 'API limits', integer limit=5 (within 1..10 and user's max 5), and explanation of both schema fixes. All checks met. finish_reason=stop."
+  }
+}

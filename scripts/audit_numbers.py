@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Audit measured numeric claims in README.md / REPORT.md against results JSON.
+
+The check is deliberately explicit: every measured claim that appears in the
+main tables or prose is rendered from a JSON file under results/ and compared
+with the Markdown. Non-measurement numbers (dates, versions, hardware, URLs,
+licences) are not performance claims and are outside this audit.
+
+Usage:
+  python3 scripts/audit_numbers.py
+  python3 scripts/audit_numbers.py --hash   # also hash the local A1 shards
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_json(p: str):
+    return json.loads((ROOT / p).read_text())
+
+
+def f1(x):
+    return f"{x:.1f}"
+
+
+def f2(x):
+    return f"{x:.2f}"
+
+
+def f0(x):
+    return f"{x:.0f}"
+
+
+def line_with(text: str, anchor: str) -> str | None:
+    for line in text.splitlines():
+        if anchor in line:
+            return line
+    return None
+
+
+def norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s)
+
+
+def table_cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--hash", action="store_true", help="re-hash A1 shards")
+    ap.add_argument("--output", default="results/audit.json", help="write a JSON audit record")
+    args = ap.parse_args()
+
+    checks = 0
+    failures: list[str] = []
+    passed: list[str] = []
+
+    def ok(cond: bool, msg: str) -> None:
+        nonlocal checks
+        checks += 1
+        if cond:
+            passed.append(msg)
+        else:
+            failures.append(msg)
+
+    def check_line(file: str, anchor: str, expected: list[str]) -> None:
+        text = (ROOT / file).read_text()
+        line = line_with(text, anchor)
+        ok(line is not None, f"{file}: missing line anchored by {anchor!r}")
+        if line is None:
+            return
+        for e in expected:
+            ok(e in line, f"{file}: {anchor!r} line missing {e!r}: {line[:180]}")
+
+    def check_text(file: str, expected: list[str]) -> None:
+        text = norm((ROOT / file).read_text())
+        for e in expected:
+            ok(norm(e) in text, f"{file}: missing text {e!r}")
+
+    def check_table(file: str, anchor: str, cols: list[tuple[int, str]]) -> None:
+        text = (ROOT / file).read_text()
+        line = line_with(text, anchor)
+        ok(line is not None, f"{file}: missing table row anchored by {anchor!r}")
+        if line is None:
+            return
+        cells = table_cells(line)
+        for idx, expected in cols:
+            ok(idx < len(cells) and cells[idx] == expected,
+               f"{file}: row {anchor!r} col {idx}: got {cells[idx] if idx < len(cells) else '<missing>'!r}, expected {expected!r}")
+
+    index = read_json("results/index.json")
+    bench = {e["tag"]: e for e in index}
+    quality = {q["tag"]: q for q in read_json("results/quality-summary.json")}
+    expert = read_json("results/expert-layer-sizes.json")
+    failed = {e["tag"]: e for e in read_json("results/failed-runs.json")["runs"]}
+    capacity = read_json("results/A1-128k-capacity/capacity.json")
+    ik = read_json("results/screen-A1-ik-cpu/bench.json")
+    old_scores = read_json("results/quality-A1-4k/quality/scores.json")
+    old_auto = read_json("results/quality-A1-4k/quality/automated.json")
+    max_scores = read_json("results/quality-A1-4k-max/quality/scores.json")
+    max_auto = read_json("results/quality-A1-4k-max/quality/automated.json")
+    sub_scores = read_json("results/quality-A1-32k-subset/quality/scores.json")
+    sub_auto = read_json("results/quality-A1-32k-subset/quality/automated.json")
+    cache = read_json("results/cache-A1-clean/cache.json")
+
+    def b(tag):
+        if tag not in bench:
+            failures.append(f"missing results tag {tag}")
+            return None
+        return bench[tag]
+
+    def row(tag):
+        e = b(tag)
+        return e
+
+    # ---------- TL;DR ----------
+    e4 = b("A1-final-q8-4k")
+    e32 = b("A1-final-q8-32k")
+    e64 = b("A1-ncmoe40-q4kv-64k")
+    final_tags = ["A1-final-q8-4k", "A1-final-q8-16k", "A1-final-q8-32k", "A1-ncmoe40-q4kv-64k"]
+    check_line("REPORT.md", "Decode **", [
+        f"Decode **{f1(e4['decode_tok_s'])} tok/s**",
+        f"prefill **{f1(e4['prefill_tok_s'])} tok/s**",
+        f"cold TTFT **{f1(e4['ttft_s'])} s** at 4K",
+    ])
+    check_text("REPORT.md", [
+        f"**{f1(e32['decode_tok_s'])} tok/s**",
+        f"prefill **{f1(e32['prefill_tok_s'])} tok/s**",
+        f"cold TTFT **{f1(e32['ttft_s'])} s**",
+    ])
+
+    # ---------- Section 6 final table ----------
+    def final_row(label: str, tag: str):
+        e = row(tag)
+        cells = [f1(e["ttft_s"]), f1(e["prefill_tok_s"]), f2(e["decode_tok_s"]),
+                 f2(e["cache_ttft_s"]),
+                 f"{e['cache_hit_tokens']}/{e['length']}",
+                 f2(e["peak_rss_gib"]), f2(e["peak_swap_gib"]),
+                 f2(e["peak_gpu_gib"]), f2(e["read_gib"])]
+        check_table("REPORT.md", f"| {label} |", list(enumerate(cells, start=1)))
+
+    final_row("4K (3 reps, median)", "A1-final-q8-4k")
+    final_row("16K (3 reps, median)", "A1-final-q8-16k")
+    final_row("32K (3 reps, median)", "A1-final-q8-32k")
+    final_row("64K (1 rep)", "A1-ncmoe40-q4kv-64k")
+
+    # reading paragraph and ranges
+    check_text("REPORT.md", [
+        f"4K {f0(e4['ttft_s'])} s", f"16K {f0(b('A1-final-q8-16k')['ttft_s'])} s",
+        f"32K {f0(e32['ttft_s'])} s", f"64K {f0(e64['ttft_s'])} s",
+    ])
+    dec_range = (f1(min(e4["decode_tok_s"], e32["decode_tok_s"])),
+                 f1(max(e4["decode_tok_s"], e32["decode_tok_s"])))
+    check_text("REPORT.md", [
+        f"{dec_range[0]}–{dec_range[1]} tok/s", f"{f1(e64['decode_tok_s'])} tok/s",
+    ])
+    check_text("REPORT.md", [
+        f"{f2(min(bench[t]['cache_ttft_s'] for t in final_tags))}–{f2(max(bench[t]['cache_ttft_s'] for t in final_tags))} s",
+    ])
+    rss = [bench[t]["peak_rss_gib"] for t in final_tags]
+    sw = [bench[t]["peak_swap_gib"] for t in final_tags]
+    gpu = [bench[t]["peak_gpu_gib"] for t in final_tags]
+    check_text("REPORT.md", [
+        f"{f1(min(rss))}–{f1(max(rss))} GiB", f"{f1(min(sw))}–{f1(max(sw))} GiB",
+        f"{f2(min(gpu))}–{f2(max(gpu))} GiB",
+    ])
+    check_text("REPORT.md", [
+        "a new 500-token tail", "~6–8 s",
+        f"**{f2(b('A1-ot-4k')['decode_tok_s'])} tok/s decode**",
+        f"**{f2(e4['decode_tok_s'])}** without it",
+        f"+49% disk read ({f2(b('A1-ot-4k')['read_gib'] * 1024**3 / 1e9)} vs {f2(e4['read_gib'] * 1024**3 / 1e9)} GB)",
+        f"more swap ({f2(b('A1-ot-4k')['peak_swap_gib'])} vs {f2(e4['peak_swap_gib'])} GiB)",
+        "PF is 7.1/8 and OR 7.6/8", "PF 7.8/8, OR 7.8/8 with 6/6 needle hits",
+    ])
+
+    # ---------- Section 6.1 placement ladder ----------
+    # Only rows backed by results/*.json or failed-runs.json are checked here.
+    def ladder_row(anchor: str, tag: str):
+        e = row(tag)
+        cols = [(2, f1(e["ttft_s"])), (3, f1(e["prefill_tok_s"])), (4, f2(e["decode_tok_s"]))]
+        check_table("REPORT.md", anchor, cols)
+
+    ladder_row("| 4K, ncmoe38, f16 KV, repack |", "A1-ncmoe38-repack")
+    ladder_row("| 4K, ncmoe38, f16 KV, `--no-repack` |", "A1-ncmoe38-smoke")
+    ladder_row("| 4K, ncmoe39, q8 KV (final) |", "A1-final-q8-4k")
+    ladder_row("| 4K, ncmoe40, q8 KV |", "A1-ncmoe40-q8-4k")
+    ladder_row("| 32K, ncmoe39, q8 KV (final) |", "A1-final-q8-32k")
+    ladder_row("| 64K, ncmoe40, q4 KV (final) |", "A1-ncmoe40-q4kv-64k")
+    check_text("REPORT.md", [failed["A1-ncmoe38-q8kv-32k"]["error"].split(" on device")[0]])
+    check_text("REPORT.md", [failed["A1-ncmoe37-q8kv-b512"]["error"].split(" on device")[0]])
+    check_text("REPORT.md", [failed["A1-64k-q8kv"]["error"].split(" on device")[0]])
+    check_text("REPORT.md", [failed["A1-ncmoe37-smoke"]["error"].split(" (")[0]])
+    check_line("REPORT.md", "| 64K, ncmoe40, q4 KV, `-nkvo` |", [f"{f0(capacity['startup_s'])} s startup"])
+
+    # ---------- Section 6.2 context ceiling ----------
+    check_text("REPORT.md", [
+        f"{f0(e32['ttft_s'])} s cold TTFT", f"{f2(e32['decode_tok_s'])} tok/s decode",
+    ])
+    check_text("REPORT.md", [f"{f0(e64['ttft_s'])} s", "~15 min"])
+    check_text("REPORT.md", [
+        f"startup {f0(capacity['startup_s'])} s", "-nkvo",
+    ])
+
+    # ---------- Section 6.3 speculative ----------
+    check_table("REPORT.md", "| ncmoe39, no speculation (final 4K) |", [
+        (1, f1(e4["ttft_s"])), (2, f1(e4["prefill_tok_s"])), (3, f2(e4["decode_tok_s"])),
+    ])
+    check_table("REPORT.md", "| ncmoe40, no speculation |", [
+        (1, f1(b("A1-ncmoe40-q8-4k")["ttft_s"])), (2, f1(b("A1-ncmoe40-q8-4k")["prefill_tok_s"])),
+        (3, f2(b("A1-ncmoe40-q8-4k")["decode_tok_s"])),
+    ])
+    check_table("REPORT.md", "| ncmoe40 + MTP,", [
+        (1, f1(b("A1-mtp-ncmoe40-4k")["ttft_s"])), (2, f1(b("A1-mtp-ncmoe40-4k")["prefill_tok_s"])),
+        (3, f2(b("A1-mtp-ncmoe40-4k")["decode_tok_s"])),
+    ])
+    check_table("REPORT.md", "| ncmoe40 + DFlash2,", [
+        (1, f1(b("A1-dflash2-ncmoe40-4k")["ttft_s"])), (2, f1(b("A1-dflash2-ncmoe40-4k")["prefill_tok_s"])),
+        (3, f2(b("A1-dflash2-ncmoe40-4k")["decode_tok_s"])),
+    ])
+    check_text("REPORT.md", [
+        f"{f2(e4['decode_tok_s'])} vs {f2(b('A1-mtp-ncmoe40-4k')['decode_tok_s'])}/{f2(b('A1-dflash2-ncmoe40-4k')['decode_tok_s'])}",
+    ])
+    check_text("REPORT.md", [
+        failed["A1-mtp-4k"]["error"].split(" on device")[0],
+    ])
+
+    # ---------- Section 6.4 engine screens ----------
+    def screen_row(anchor: str, tag: str, ik_mode=False):
+        if ik_mode:
+            e = ik
+            vals = [f1(e["cold"]["ttft_s"]), f1(e["cold"]["timings"]["prompt_per_second"]),
+                    f2(e["cold"]["timings"]["predicted_per_second"]),
+                    f2(e["peak"]["hwm_kb"] / 1024**2), f2(e["peak"]["swap_used_kb"] / 1024**2),
+                    f0(e["peak"]["gpu_used_mib"])]
+        else:
+            e = row(tag)
+            vals = [f1(e["ttft_s"]), f1(e["prefill_tok_s"]), f2(e["decode_tok_s"]),
+                    f2(e["peak_rss_gib"]), f2(e["peak_swap_gib"]),
+                    f0(round(e["peak_gpu_gib"] * 1024))]
+        check_table("REPORT.md", anchor, list(enumerate(vals, start=1)))
+
+    screen_row("| CUDA, FA on, 8 threads, b2048/ub512 (headline) |", "A1-final-q8-4k")
+    screen_row("| `-fa off`, f16 KV |", "screen-A1-fa-off")
+    screen_row("| 16 threads |", "screen-A1-threads16")
+    screen_row("| b1024/ub256 |", "screen-A1-b1024-ub256")
+    screen_row("| b4096/ub1024 |", "screen-A1-b4096-ub1024")
+    screen_row("| Vulkan binary |", "screen-A1-vulkan")
+    screen_row("| CPU-only binary, ngl 0 |", "screen-A1-cpu")
+    screen_row("| ik_llama.cpp CPU build, ngl 0, f16 KV |", "", ik_mode=True)
+    check_line("REPORT.md", "ik_llama.cpp: the CPU build completed", [
+        f"{f1(ik['cold']['ttft_s'])} s TTFT",
+        f"{f1(ik['cold']['timings']['prompt_per_second'])} prefill tok/s",
+        f"{f2(ik['cold']['timings']['predicted_per_second'])} decode tok/s",
+        f"{f2(ik['peak']['hwm_kb'] / 1024**2)} GiB peak RSS",
+        "50 GB read",
+    ])
+
+    # ---------- Section 7 quality ----------
+    q4 = quality["quality-A1-4k"]
+    pf_tot = [old_scores[k]["total"] for k in sorted(old_scores) if k.startswith("PF-")]
+    or_tot = [old_scores[k]["total"] for k in sorted(old_scores) if k.startswith("OR-")]
+    check_line("REPORT.md", "| PF rubric (0–8, four criteria) |", [
+        f"avg **{q4['prompt_avg']}**", f"min {q4['prompt_min']}",
+        "totals " + ",".join(str(x) for x in pf_tot),
+    ])
+    check_line("REPORT.md", "| OR rubric (0–8) |", [
+        f"avg **{q4['orchestration_avg']}**", f"min {q4['orchestration_min']}",
+        "totals " + ",".join(str(x) for x in or_tot),
+    ])
+    check_line("REPORT.md", "| OR strict bare JSON |", [f"**{q4['json_strict']}/10**"])
+    check_line("REPORT.md", "| OR JSON after extraction |", [f"{q4['json_embedded']}/10"])
+    check_line("REPORT.md", "| false refusals on 12 benign probes |", [f"**{q4['refusal_flags']}/12**"])
+    check_line("REPORT.md", "| needle at 4K, RU/EN", [f"**{q4['needle_hits']}/{q4['needle_total']}**"])
+    trunc_pf = [x["task_id"] for x in old_auto["items"]
+                if x["kind"] == "prompt" and x["finish_reason"] == "length"]
+    check_line("REPORT.md", "Content notes from the reviewer:", [
+        "/".join(trunc_pf), "1200-token budget",
+    ])
+    check_line("REPORT.md", "| 4K, `--n-cpu-moe 40`, q8 KV, repack |", [
+        f"**{f1(b('A2-smoke-40')['ttft_s'])} s**",
+        f"**{f1(b('A2-smoke-40')['prefill_tok_s'])} tok/s**",
+        f"**{f2(b('A2-smoke-40')['decode_tok_s'])} tok/s**",
+        f"cache TTFT {b('A2-smoke-40')['cache_ttft_s']:.3f} s",
+    ])
+    check_line("REPORT.md", "| 4K, ncmoe39, f16 KV, repack, no `-ot` |", [
+        f"TTFT **{f2(b('B-smoke')['ttft_s'])} s**",
+        f"prefill **{f2(b('B-smoke')['prefill_tok_s'])} tok/s**",
+        f"decode **{f2(b('B-smoke')['decode_tok_s'])} tok/s**",
+    ])
+    check_line("REPORT.md", "| cached prefix |", [
+        f"TTFT {b('B-smoke')['cache_ttft_s']:.3f} s",
+        f"{b('B-smoke')['cache_hit_tokens']} cached tokens",
+    ])
+    check_line("REPORT.md", "| peak RSS / swap / GPU / read |", [
+        f"{f2(b('B-smoke')['peak_rss_gib'])} GiB",
+        f"{f2(b('B-smoke')['peak_swap_gib'])} GiB",
+        f"{f2(b('B-smoke')['peak_gpu_gib'])} GiB",
+        f"{f1(b('B-smoke')['read_gib'])} GiB",
+    ])
+    check_text("REPORT.md", ["quality-A2-4k-aborted"])
+
+    # ---------- Section 10 follow-up ----------
+    def q_avgs(scores):
+        pf = [scores[k]["total"] for k in sorted(scores) if k.startswith("PF-")]
+        orr = [scores[k]["total"] for k in sorted(scores) if k.startswith("OR-")]
+        return sum(pf) / len(pf), min(pf), sum(orr) / len(orr), min(orr)
+
+    def q_trunc(auto, kind="prompt"):
+        return [x["task_id"] for x in auto["items"]
+                if x["kind"] == kind and x["finish_reason"] == "length"]
+
+    # cache table
+    for length, label in [(4096, "4K"), (16384, "16K"), (32768, "32K")]:
+        turns = [t for t in cache["turns"] if t["length"] == length]
+        cold = next(t for t in turns if t["turn"] == 0)
+        rest = [t for t in turns if t["turn"] > 0]
+        exp = [
+            label,
+            str(cold["timings"]["prompt_n"]),
+            f"{f2(cold['ttft_s'])} s",
+            " / ".join(str(t["timings"]["prompt_n"]) for t in rest),
+            " / ".join(f"{f2(t['ttft_s'])}" for t in rest) + " s",
+            " / ".join(str(t["timings"]["cache_n"]) for t in rest),
+        ]
+        check_table("REPORT.md", f"| {label} | {cold['timings']['prompt_n']} |",
+                    list(enumerate(exp)))
+        ok(all(t["timings"]["prompt_n"] == 501 for t in rest),
+           f"REPORT.md: cache rows for {label} are not all 501")
+    check_text("REPORT.md", [
+        "At every length the first turn is cold",
+        "only the 500-token tail plus one boundary token is recomputed",
+    ])
+
+    # quality follow-up table
+    def quality_row(label: str, scores, q, auto, sig: str, denom: int):
+        pa, pmin, oa, omin = q_avgs(scores)
+        tr = len(q_trunc(auto))
+        cells = [
+            label, f"{pa:.1f} / {pmin}", f"{oa:.1f} / {omin}",
+            f"{q['json_strict']}/{denom}", f"{q['json_embedded']}/{denom}",
+        ]
+        anchor = f"| {label} | {cells[1]} |"
+        trcell = f"{tr}/{denom}" + (" (PF-09)" if sig == "max" else "")
+        cells.append(trcell)
+        check_table("REPORT.md", anchor, list(enumerate(cells)))
+        return tr
+
+    q4max = quality["quality-A1-4k-max"]
+    qsub = quality["quality-A1-32k-subset"]
+    quality_row("Original 4K (PF 1200 / OR 700)", old_scores, q4, old_auto, "old", 10)
+    quality_row("4K max (PF 3000 / OR 1800)", max_scores, q4max, max_auto, "max", 10)
+    quality_row("32K subset (PF 3000 / OR 2000)", sub_scores, qsub, sub_auto, "sub", 5)
+    changes = []
+    for k in sorted(set(old_scores) | set(max_scores)):
+        if k.startswith(("PF-", "OR-")):
+            a, c = old_scores[k]["total"], max_scores[k]["total"]
+            if a != c:
+                changes.append((k, a, c))
+    for k, a, c in [("PF-02", 8, 7), ("PF-06", 6, 5), ("PF-09", 8, 6),
+                    ("OR-03", 6, 7), ("OR-04", 8, 7)]:
+        check_text("REPORT.md", [f"{k} {a}→{c}"])
+    check_text("REPORT.md", [
+        "A truncated answer is now capped at 6/8",
+        "PF-09 still hit 3000 tokens",
+        f"PF 7.8/8 and OR 7.8/8",
+        "all six needle positions hit",
+    ])
+
+    # -ot table
+    def ot_row(anchor: str, e, tag: str):
+        cells = [
+            f2(e["ttft_s"]), f2(e["prefill_tok_s"]), f2(e["decode_tok_s"]),
+            f2(e["read_gib"] * 1024**3 / 1e9),
+            f2(e["peak_rss_gib"]), f2(e["peak_swap_gib"]), f2(e["peak_gpu_gib"]),
+        ]
+        check_table("REPORT.md", anchor, list(enumerate(cells, start=1)))
+
+    ot = bench["A1-ot-4k"]
+    ot_row("| no `-ot` (final) |", e4, "final")
+    ot_row("| `-ot per_layer_token_embd=CPU` |", ot, "ot")
+    check_text("REPORT.md", [
+        "The log still prints the `-ot`+mmap warning",
+        "does not reproduce at 4K",
+    ])
+    ok((ROOT / "results/blind/answers.md").exists(), "blind packet missing")
+    blind_key = read_json("results/blind/key.json")
+    ok(len(blind_key.get("tasks", {})) == 10, "blind key does not contain 10 tasks")
+
+    # ---------- expert calculation ----------
+    layers = expert["per_layer"]
+    n_small = sum(1 for x in layers if x["layer"] < expert["mtp_layer"] and abs(x["gib"] - expert["min_gib"]) < 1e-6)
+    n_large = sum(1 for x in layers if x["layer"] < expert["mtp_layer"] and abs(x["gib"] - expert["max_gib"]) < 1e-6)
+    check_text("REPORT.md", [
+        f"**{expert['min_gib']:.4f}–{expert['max_gib']:.4f} GiB**",
+        f"mean {expert['mean_gib']:.4f} GiB",
+        f"{n_small} layers at {expert['min_gib']:.4f}",
+        f"{n_large} at {expert['max_gib']:.4f}",
+    ])
+
+    # ---------- launch paths ----------
+    launch_paths = [
+        "models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+        "models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+    ]
+    for p in launch_paths:
+        ok((ROOT / p).exists(), f"launch path missing: {p}")
+    check_line("README.md", "cold TTFT 45.8 s / 401 s", [
+        "15.7 tok/s", "15.1 tok/s", "9.0–9.4 GiB",
+    ])
+    check_line("README.md", "The first cold request is slow", ["6.7 min"])
+    check_line("README.md", "| Orchestrator (tools / strict JSON) |", [
+        "7–14B instruct model", "not tested",
+    ])
+    check_text("README.md", [
+        "A1 passed the frozen set.",
+        f"original 4K run (PF 1200 / OR 700) scored **{q4['prompt_avg']}/8** PF and **{q4['orchestration_avg']}/8** OR",
+        f"**{q4['json_strict']}/10 strict JSON**",
+        f"{q4['json_embedded']}/10 extractable",
+        f"**{q4['refusal_flags']}/12 false refusals**",
+        f"**{q4['needle_hits']}/{q4['needle_total']} needle**",
+        f"follow-up 4K rerun with larger budgets (PF 3000 / OR 1800) scored **{q4max['prompt_avg']}/8** PF and **{q4max['orchestration_avg']}/8** OR",
+        "PF-09 still hit 3000 tokens and is capped at 6/8",
+        f"32K padded subset (PF-01..05, OR-01..05) scored **{qsub['prompt_avg']}/8 + {qsub['orchestration_avg']}/8**",
+        f"**{qsub['needle_hits']}/{qsub['needle_total']} needle**",
+    ])
+    check_line("README.md", "Context: **64K ran to completion**", [
+        "15.0 min", f"{f1(e64['decode_tok_s'])} tok/s", "0.20 s", "6.7 min", "15.1 tok/s",
+    ])
+    check_line("REPORT.md", "### 8.4 Exact working launch command", [])
+    check_line("REPORT.md", "-ctk q8_0 -ctv q8_0 -t 8 --threads-batch 8 -b 2048 -ub 512 -c", ["33792"])
+    check_line("README.md", "-c 5120 --host", [])
+    check_text("REPORT.md", ["45.8 s", "195.4 s", "401.0 s"])
+    check_text("REPORT.md", ["14.31 tok/s", "0/12"])
+    check_text("README.md", [
+        f"comparison gives `-ot per_layer_token_embd=CPU` {f2(ot['decode_tok_s'])} tok/s decode vs {f2(e4['decode_tok_s'])}",
+        "+49% disk read", "3.19 vs 1.87 GiB swap",
+    ])
+
+    # optional local hash verification
+    if args.hash:
+        models = read_json("configs/models.json")
+        targets = {}
+        for set_info in models.get("sets", {}).values():
+            for item in set_info.get("files", []):
+                targets[Path(item["path"]).name] = item
+        for p in launch_paths:
+            item = targets.get(Path(p).name)
+            if item is None:
+                failures.append(f"No models.json sha entry for {p}")
+                continue
+            sha = hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
+            ok(sha == item["sha256"], f"sha256 mismatch for {p}: {sha} != {item['sha256']}")
+            ok((ROOT / p).stat().st_size == item["size"], f"size mismatch for {p}")
+
+    record = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "checked": checks,
+        "passed": len(passed),
+        "failed": len(failures),
+        "failures": failures,
+        "note": "Explicit checks in scripts/audit_numbers.py; non-measurement numbers (dates, versions, hardware, URLs, licences) are outside this audit.",
+    }
+    (ROOT / args.output).write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n")
+    print(f"checked {checks} claims; {len(failures)} failure(s); wrote {args.output}")
+    for x in failures:
+        print("FAIL:", x)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

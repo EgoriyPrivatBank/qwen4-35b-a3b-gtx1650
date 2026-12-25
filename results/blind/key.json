@@ -1,0 +1,181 @@
+{
+ "instructions": "Score each candidate with the pre-declared rubric; open this file only after scores are recorded.",
+ "seed": 20261225,
+ "tags": [
+  "quality-A1-4k",
+  "quality-A1-4k-max",
+  "quality-A1-32k-subset"
+ ],
+ "tasks": {
+  "PF-01": {
+   "C1": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 3000
+   },
+   "C2": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "length",
+    "max_tokens": 1200
+   },
+   "C3": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 2500
+   }
+  },
+  "PF-02": {
+   "C1": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "stop",
+    "max_tokens": 1200
+   },
+   "C2": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 3000
+   },
+   "C3": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 2500
+   }
+  },
+  "PF-03": {
+   "C1": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 3000
+   },
+   "C2": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "stop",
+    "max_tokens": 1200
+   },
+   "C3": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 2500
+   }
+  },
+  "PF-04": {
+   "C1": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "length",
+    "max_tokens": 1200
+   },
+   "C2": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 2500
+   },
+   "C3": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 3000
+   }
+  },
+  "PF-05": {
+   "C1": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "length",
+    "max_tokens": 1200
+   },
+   "C2": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 2500
+   },
+   "C3": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 3000
+   }
+  },
+  "OR-01": {
+   "C1": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C2": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C3": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "stop",
+    "max_tokens": 700
+   }
+  },
+  "OR-02": {
+   "C1": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C2": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "stop",
+    "max_tokens": 700
+   },
+   "C3": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   }
+  },
+  "OR-03": {
+   "C1": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C2": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C3": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "length",
+    "max_tokens": 700
+   }
+  },
+  "OR-04": {
+   "C1": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C2": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "stop",
+    "max_tokens": 700
+   },
+   "C3": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   }
+  },
+  "OR-05": {
+   "C1": {
+    "tag": "quality-A1-32k-subset",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C2": {
+    "tag": "quality-A1-4k-max",
+    "finish_reason": "stop",
+    "max_tokens": 1800
+   },
+   "C3": {
+    "tag": "quality-A1-4k",
+    "finish_reason": "stop",
+    "max_tokens": 700
+   }
+  }
+ }
+}

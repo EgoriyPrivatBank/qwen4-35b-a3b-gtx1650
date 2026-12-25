@@ -1,0 +1,8 @@
+{
+ "timestamp_utc": "2026-12-25T15:03:09.078907+00:00",
+ "checked": 337,
+ "passed": 337,
+ "failed": 0,
+ "failures": [],
+ "note": "Explicit checks in scripts/audit_numbers.py; non-measurement numbers (dates, versions, hardware, URLs, licences) are outside this audit."
+}

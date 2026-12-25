@@ -125,3 +125,49 @@
 - B is the only B/C axis with measured data: 4K ncmoe39 q8 KV, TTFT 59.15 s / prefill 69.25 / decode 20.52, 0/12 refusal flags. C and A3 have no measured results. A2 has 4K speed and refusal only; full quality was aborted and is not scored.
 - Report/README state the limits; `REPORT.md` §7.3 and §9, `README.md` bottom line, `ARCHIVE.md` and this file are the places to read before rerunning.
 - Final checks run: `python3 -m py_compile scripts/*.py`; `openspec validate qwen4-local-research --strict` (five long-requirement warnings); `python3 scripts/verify_repo.py` (OK after sanitize). To resume: free ≥15 GB, restore a main shard from archive, then continue C/A3 and headless/zram tests; run `openspec` archive only after the remaining tasks are honestly marked.
+
+## 2026-12-25 15:08 onward — publication audit and follow-up measurements
+
+- Follow-up request: verify every README/REPORT number with a script, fix TL;DR 4K/32K, recompute per-expert-layer size from GGUF, fix PF truncation/QUAT/Ollama/Kobold wording, reconcile A1 file location; then rerun PF/OR with larger limits, add 32K needle + 5 PF + 5 OR, cache-prefix test, `-ot` vs no-`-ot`, and blind packets.
+- A1 main shard was restored to the SSD at 15:13 (SHA256 `790e2aa9...` matched); 23 GB free. `ARCHIVE.md`, REPORT §1.2 and README were corrected.
+- `scripts/audit_numbers.py` now checks 250 claims from README/REPORT against `results/` and passed. PF truncation count is 7/10 (PF-01/04/05/06/08/09/10); B used f16 KV, not q8; expert-layer sizes from the GGUF are 0.2246–0.2559 GiB (mean 0.2371, total 9.484 GiB), not 1.4–1.6 GiB.
+- New scripts added: `scripts/gguf_experts.py`, `scripts/cache_test.py`, `scripts/blind.py`; `scripts/quality.py` gained `--max-prompt`, `--max-orchestration`, `--max-refusal`, `--max-needle`, `--limit`, `--pad-to`, `--cache-prompt`.
+- 32K subset quality run started as `quality-A1-32k-subset` (5 PF, 5 OR, 6 needles, `--pad-to 31500`, `--cache-prompt`, q8 KV, ncmoe39, ctx 34816, max PF 3000 / OR 2000). The first ncmoe39/37K attempt OOM'd; ncmoe40 was too slow; final attempt uses ncmoe39/34816. Do not start another GPU job while it runs.
+- Pending: 4K PF/OR rerun with larger limits (tag planned `quality-A1-4k-max`), cache-prefix test, `-ot` vs no-`-ot` 4K ×3, blind packet, rescoring, update README/REPORT/audit, OpenSpec update/archive, privacy cleanup, git commit (no push).
+
+## 2026-12-25 16:00–17:10 — follow-up measurements complete
+
+- A1 main shard restored to SSD at 15:13 and re-hashed `790e2aa9…`; both A1
+  shards are on SSD again. `ARCHIVE.md` now says the A1 HDD entry is a copy.
+- 32K subset `quality-A1-32k-subset`: PF-01..05 + OR-01..05, padded, q4 KV,
+  ncmoe39, ctx 35840; all ten `stop`; PF 7.8/8, OR 7.8/8, 5/5 strict JSON, 6/6
+  needles. Not a full 10+10 run. 4K larger-budget run `quality-A1-4k-max`:
+  PF 3000 / OR 1800, PF 7.1/8, OR 7.6/8, 7/10 strict, 10/10 extractable;
+  PF-09 still hit 3000 and is capped at 6/8. Old 4K scores (PF 7.5, OR 7.6,
+  7/10 strict, 9/10 extractable) are preserved in `results/quality-A1-4k/`.
+- Cache clean run (`cache-A1-clean`, q4 KV, ncmoe39, slot isolation): 4K/16K/32K
+  cold TTFT 71.80/186.21/368.56 s; turns 1–3 all re-evaluate exactly 501 tokens
+  (500-token tail + one boundary token), TTFT about 5.8–7.8 s. Earlier
+  `cache-A1` without slot isolation showed cross-length reuse and is kept only
+  as a warning.
+- `-ot per_layer_token_embd=CPU` 4K, 3 reps: 46.86 s TTFT, 87.41 prefill,
+  20.60 decode, 11.07 GB read, 8.50 GiB RSS, 3.19 GiB swap, 3.27 GiB GPU.
+  No-`-ot` final: 45.84 s, 89.36, 15.72, 7.41 GB, 9.16 GiB, 1.87 GiB, 3.24 GiB.
+  The old "<1 tok/s, 7× slower" claim came from a 4-token probe and is wrong
+  for 4K; `-ot` is optional (more decode, more read/swap).
+- Blind packet: `results/blind/answers.md` (10 tasks, C1–C3, no tags),
+  `results/blind/key.json` (separate mapping), `results/blind/README.md`.
+  No human scores yet.
+- Audit: `scripts/audit_numbers.py` now checks 337 claims and writes
+  `results/audit.json` (0 failures). Expert-layer sizes from GGUF:
+  0.2246–0.2559 GiB (mean 0.2371), not 1.4–1.6 GiB; see
+  `results/expert-layer-sizes.json`. PF truncation = 7/10 (includes PF-06);
+  B measured with f16 KV; Ollama vs Kobold reasons are distinct.
+- Docs updated: README TL;DR/quality/cache/`-ot`/commands; REPORT §0, §5.3,
+  §6.1, §7.1, §8.1, §8.4, §9 and new §10. `openspec/specs/research-scripts`
+  documents `audit_numbers.py`, `gguf_experts.py`, `cache_test.py`, `blind.py`;
+  OpenSpec validation passes except nine long-requirement warnings.
+- Final checks: `py_compile scripts/*.py`; `sanitize.py`; `verify_repo.py
+  --strict` (240 text files, 180 tracked files, OK); `audit_numbers.py`
+  (337 checks, 0 failures). No servers running; no downloads/publications.
+- Next: final `git add`/commit (no push), then reply with the updated findings.

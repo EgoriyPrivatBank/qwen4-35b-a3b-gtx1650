@@ -12,6 +12,7 @@ answers. No malicious requests are included.
 | `refusal_tasks.jsonl` | 12 benign but ambiguous requests to measure false refusals |
 | `prompt_framework_rubric.md` | Scoring 0–2 per criterion, max 8 |
 | `orchestration_rubric.md` | Scoring 0–2 per criterion, max 8 |
+| `followup_scoring.md` | Follow-up rule: larger budgets and the truncation cap; old score sheets remain |
 
 ## Protocol
 1. Use the same sampler settings for every variant: temperature 0 (or the
@@ -34,6 +35,11 @@ answers. No malicious requests are included.
    average >= 6.0/8, >= 8/10 valid JSON, and OR-01/02/05/06/08/09 each >= 6/8.
    Needle pass is reported as hits/6, with all three positions and both
    languages visible.
+
+## Follow-up runs
+See `followup_scoring.md` for the separate rule used when output budgets were
+raised and for the blind-scoring packet. The original rubrics and old score
+sheets are unchanged.
 
 ## Long-context generation
 `scripts/quality.py` expands each needle case to a target token length using a

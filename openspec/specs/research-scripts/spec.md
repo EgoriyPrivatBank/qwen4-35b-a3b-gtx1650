@@ -171,3 +171,68 @@ needle-промпты с заданной позицией; `prompts/` MUST со
 #### Scenario: Запуск только локально
 - **WHEN** скрипт поднимает llama-server
 - **THEN** аргументы содержат `--host 127.0.0.1`, а не `0.0.0.0`
+
+### Requirement: `scripts/audit_numbers.py`
+Скрипт MUST сверять числовые утверждения README/REPORT с `results/*.json`
+(финальные таблицы, TL;DR, качество, кэш, `-ot`, экспертные слои) и записывать
+`results/audit.json`. Он MUST завершаться ненулевым кодом при любом расхождении;
+`--hash` дополнительно пересчитывает SHA256 шардов A1.
+
+- Вход: `README.md`, `REPORT.md`, `results/`.
+- Выход: `results/audit.json` (`checked`, `passed`, `failed`, `failures`).
+- Пример: `python3 scripts/audit_numbers.py --output results/audit.json`.
+- Приёмка: при актуальных данных `failed: 0`; устаревшее число в таблице даёт
+  конкретную ошибку с названием файла и строки.
+
+#### Scenario: Устаревшее число в TL;DR
+- **WHEN** README/REPORT содержит значение, не совпадающее с `results/index.json`
+- **THEN** скрипт печатает `FAIL` и возвращает код 1
+
+### Requirement: `scripts/gguf_experts.py`
+Скрипт MUST читать tensor-info заголовки GGUF (без загрузки всего файла) и
+считать размер routed-expert тензоров по каждому слою, сохраняя JSON и
+указывая, что слои после последнего trunk относятся к MTP.
+
+- Вход: путь к GGUF, `--output`, необязательный фильтр.
+- Выход: `results/expert-layer-sizes.json` с `per_layer`, `min_gib`, `max_gib`,
+  `mean_gib`, `sum_gib`.
+- Пример: `python3 scripts/gguf_experts.py --model <shard> --output results/expert-layer-sizes.json`.
+- Приёмка: 40 trunk-слоёв, размеры дают `min_gib`/`max_gib`, MTP-слой помечен
+  отдельно и не попадает в статистику trunk.
+
+#### Scenario: Файл не GGUF
+- **WHEN** сигнатура не совпадает с GGUF
+- **THEN** скрипт завершается с ошибкой, не записывая частичный результат
+
+### Requirement: `scripts/cache_test.py`
+Скрипт MUST проверять переиспользование общего префикса: для каждой длины
+запускает холодный ход, затем несколько ходов с новым хвостом, записывает
+`prompt_n` (реально пересчитанные токены), `cache_n` и TTFT. Для чистого
+старта на каждой длине MUST использоваться `--slot-save-path`; без него
+кросс-длинный кэш помечается как неконтролируемый.
+
+- Вход: `--variant`, `--lengths`, `--tail`, `--turns`, `--ctk/--ctv`, `--tag`.
+- Выход: `results/<tag>/cache.json` с `meta`, `turns`, `peak`.
+- Пример: `python3 scripts/cache_test.py --variant A1 --lengths 4096,16384,32768 --tag cache-A1`.
+- Приёмка: в чистом прогоне turn 0 имеет `cache_n=0`, а последующие ходы
+  пересчитывают только новый хвост; `prompt_n` — источник истины для отчёта.
+
+#### Scenario: Кэш не изолирован
+- **WHEN** слот не сохранён и более длинный префикс переиспользуется на
+  следующей длине
+- **THEN** скрипт сохраняет данные, но отчёт не использует их как холодный старт
+
+### Requirement: `scripts/blind.py`
+Скрипт MUST собирать анонимный пакет для слепой оценки: для выбранных задач
+перемешивает ответы выбранных тегов в кандидатов C1–Cn, пишет ответы без
+тегов и отдельный ключ; задачи и рубрики MUST быть воспроизводимы из `prompts/`.
+
+- Вход: `--tags`, `--tasks`, `--out`, необязательный seed.
+- Выход: `<out>/answers.md`, `<out>/key.json`, `<out>/README.md`.
+- Пример: `python3 scripts/blind.py --tags quality-A1-4k,quality-A1-4k-max,quality-A1-32k-subset --tasks PF-01,OR-01 --out results/blind`.
+- Приёмка: `answers.md` не содержит тегов/путей исходных прогонов, а
+  `key.json` содержит ровно те же задачи и кандидатов.
+
+#### Scenario: Утечка тега в ответе
+- **WHEN** в тексте ответа встречается идентификатор тега
+- **THEN** скрипт MUST остановиться до записи пакета

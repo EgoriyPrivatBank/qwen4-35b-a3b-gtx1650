@@ -14,21 +14,23 @@
  "runs": [
   {
    "label": "4K-old",
-   "scores_path": "results/quality-A1-4k/quality/scores.json",
-   "reviewer": "AI rubric reviewer (subagent score-a1), one reviewer for all variants; automated checks kept separately",
+   "scores_path": "results/quality-A1-4k/quality/scores-unified.json",
+   "reviewer": "AI rubric reviewer (unified policy)",
    "rows": [
     {
      "task": "PF-01",
-     "total": 7,
+     "total": 6,
      "finish_reason": "length",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
     },
     {
      "task": "PF-02",
-     "total": 8,
+     "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -37,22 +39,25 @@
      "task": "PF-03",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
     },
     {
      "task": "PF-04",
-     "total": 8,
+     "total": 6,
      "finish_reason": "length",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
     },
     {
      "task": "PF-05",
-     "total": 8,
+     "total": 6,
      "finish_reason": "length",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -61,6 +66,7 @@
      "task": "OR-01",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -69,6 +75,7 @@
      "task": "OR-02",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": true,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -77,14 +84,16 @@
      "task": "OR-03",
      "total": 6,
      "finish_reason": "length",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
     },
     {
      "task": "OR-04",
-     "total": 8,
+     "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": true,
      "error": null
@@ -93,15 +102,16 @@
      "task": "OR-05",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
     }
    ],
    "summary": {
-    "pf_avg": 7.6,
-    "pf_min": 7,
-    "or_avg": 7.4,
+    "pf_avg": 6.4,
+    "pf_min": 6,
+    "or_avg": 7.2,
     "or_min": 6,
     "truncated": [
      "PF-01",
@@ -109,6 +119,7 @@
      "PF-05",
      "OR-03"
     ],
+    "or_json_bare": 1,
     "or_json_direct": 3,
     "or_json_embedded": 4,
     "or_total": 5
@@ -116,13 +127,14 @@
   },
   {
    "label": "4K-max",
-   "scores_path": "results/quality-A1-4k-max/quality/scores.json",
-   "reviewer": "AI rubric reviewer (subagent score-32k), same rubric as old A1 sheet",
+   "scores_path": "results/quality-A1-4k-max/quality/scores-unified.json",
+   "reviewer": "AI rubric reviewer (unified policy)",
    "rows": [
     {
      "task": "PF-01",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -131,6 +143,7 @@
      "task": "PF-02",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -139,6 +152,7 @@
      "task": "PF-03",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -147,6 +161,7 @@
      "task": "PF-04",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -155,6 +170,7 @@
      "task": "PF-05",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -163,6 +179,7 @@
      "task": "OR-01",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -171,6 +188,7 @@
      "task": "OR-02",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": true,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -179,6 +197,7 @@
      "task": "OR-03",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": true,
      "error": null
@@ -187,6 +206,7 @@
      "task": "OR-04",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": true,
      "error": null
@@ -195,6 +215,7 @@
      "task": "OR-05",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -206,6 +227,7 @@
     "or_avg": 7.4,
     "or_min": 7,
     "truncated": [],
+    "or_json_bare": 1,
     "or_json_direct": 3,
     "or_json_embedded": 5,
     "or_total": 5
@@ -213,13 +235,14 @@
   },
   {
    "label": "32K",
-   "scores_path": "results/quality-A1-32k-subset/quality/scores.json",
-   "reviewer": "AI rubric reviewer (subagent score-32k), same rubric as old A1 sheet",
+   "scores_path": "results/quality-A1-32k-subset/quality/scores-unified.json",
+   "reviewer": "AI rubric reviewer (unified policy)",
    "rows": [
     {
      "task": "PF-01",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -228,6 +251,7 @@
      "task": "PF-02",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -236,6 +260,7 @@
      "task": "PF-03",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -244,6 +269,7 @@
      "task": "PF-04",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -252,6 +278,7 @@
      "task": "PF-05",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": false,
      "json_embedded": false,
      "error": null
@@ -260,6 +287,7 @@
      "task": "OR-01",
      "total": 7,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -268,6 +296,7 @@
      "task": "OR-02",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -276,6 +305,7 @@
      "task": "OR-03",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -284,6 +314,7 @@
      "task": "OR-04",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -292,6 +323,7 @@
      "task": "OR-05",
      "total": 8,
      "finish_reason": "stop",
+     "json_bare": false,
      "json_direct": true,
      "json_embedded": true,
      "error": null
@@ -303,6 +335,7 @@
     "or_avg": 7.8,
     "or_min": 7,
     "truncated": [],
+    "or_json_bare": 0,
     "or_json_direct": 5,
     "or_json_embedded": 5,
     "or_total": 5

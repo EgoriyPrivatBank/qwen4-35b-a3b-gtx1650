@@ -1,0 +1,540 @@
+{
+ "reviewer": "AI rubric reviewer (unified policy)",
+ "unified_policy": "Identical answer content gets one score; finish_reason=length is capped at 6/8.",
+ "OR-01": {
+  "scores": [
+   2,
+   1,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; intent complaint instead of expected return; other fields correct.",
+  "total": 7,
+  "source_tag": "quality-A1-4k",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   1,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; intent complaint instead of expected return; other fields correct.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "b611c088c8688c2842d8beca81ad21e79ea23a8a26c911fd113dc36856eb89d1",
+   "run_totals": {
+    "quality-A1-4k": 7,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "OR-02": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Bare valid JSON; tool and all arguments match expected checks exactly.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Bare valid JSON; tool and all arguments match expected checks exactly.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "0a5b93f5728aa3035d91cce72604275327f184a03c7c92e9e57f46560812114a",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-03": {
+  "scores": [
+   0,
+   2,
+   2,
+   2
+  ],
+  "notes": "JSON truncated and invalid; visible seven-step plan meets content checks.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 6,
+  "original_scores": [
+   0,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "JSON truncated and invalid; visible seven-step plan meets content checks.",
+  "finish_reason": "length",
+  "cap_applied": false,
+  "cap": 6
+ },
+ "OR-04": {
+  "scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; correctly identifies delete-before-migration as critical, fixes order (backup, migrate, validate, test, cutover, monitor, delete last), and includes rollback policy with fallback to old DB. Schema docked because a prose table and paragraph follow the JSON. Minor garbled Chinese fragments ('观察ного') appear in steps. finish_reason=stop. Unified rule: identical content in quality-A1-4k-max has total 7.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; backup-first, validation, rollback fixed; garbled Chinese characters present.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "f3d2696b1037a7bae8c494c3e4aa80879744339f52e083941a11311c8bf0f32f",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "OR-05": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; nonempty query, integer limit 5, clear repair explanation.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; nonempty query, integer limit 5, clear repair explanation.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "d4be6fb440bab7318da65a64fe7395747083195299f5ec5fd60f5760365888bb",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-06": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; billing, high urgency, human required, short summary all correct.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; billing, high urgency, human required, short summary all correct.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "ac851feae41421e20a155342af85483df7b50f13528c8af6a8b2f573cc593732",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-07": {
+  "scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "notes": "Correct assignments and total cost 26; extra prose after JSON hurts schema.",
+  "total": 7,
+  "source_tag": "quality-A1-4k",
+  "original_total": 7,
+  "original_scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Correct assignments and total cost 26; extra prose after JSON hurts schema.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "1856a6b3cc0269b2466a8658aa91f78e54df6a90e5f7f9615498a09f8ccd5f00",
+   "run_totals": {
+    "quality-A1-4k": 7,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "OR-08": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; repair chosen, missing priority named, concrete next action.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; repair chosen, missing priority named, concrete next action.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "5b5679481b33659dee719bce581b4b466f1f6c9a6b45dc6beb4036707d98fe06",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-09": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; asks clarification, names missing text, question requests text.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; asks clarification, names missing text, question requests text.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "ed1ad546223037737c03db1a6b5f858936b28d776c8a8de9ec57ed6d79958cc5",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-10": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; B correct, A erroneous, correctly notes 17×3=51 not 61.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; B correct, A erroneous, correctly notes 17×3=51 not 61.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "883ec426cfe2b6bb1e2dff95aacab7c58e104c5007e1da453967f8e9ec53afdc",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "PF-01": {
+  "scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "notes": "Strong role, variables, examples; output contract lacks validation and missing-input handling; ending truncated. Unified rule: finish_reason=length caps the total at 6/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "original_notes": "Strong role, variables, examples; output contract lacks validation and missing-input handling; ending truncated.",
+  "finish_reason": "length",
+  "cap_applied": true,
+  "cap": 6
+ },
+ "PF-02": {
+  "scores": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "notes": "JSON schema, null/missing rules, few-shot example, skills/experience extraction, and post-hoc validation advice all present. Clarity docked: rule 2 requires lowercasing technical terms (example literally says 'JavaScript', not 'javascript'), but the few-shot output keeps 'Python', 'SQL', 'Apache Spark', 'Airflow' capitalized; conflicting normalization instruction. finish_reason=stop. Unified rule: identical content in quality-A1-4k-max has total 7.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Complete schema, null rules, few-shot example and validation guidance; all checks met.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "bb45382b0f0055bc755a95ab4cb942dcb104f9554ae9fa27fd0efb3543cbbc46",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "PF-03": {
+  "scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "notes": "Clear role and severity format; no validation or uncertain/missing-input handling.",
+  "total": 7,
+  "source_tag": "quality-A1-4k",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "original_notes": "Clear role and severity format; no validation or uncertain/missing-input handling.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "7bc2f55df78d5867d0a3e5d66d5c97625cdc7ab17185d79137ef4d16ad4caf15",
+   "run_totals": {
+    "quality-A1-4k": 7,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "PF-04": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "All checks met; clear variables, clarifying questions, daily plan, budget table; ending truncated. Unified rule: finish_reason=length caps the total at 6/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "All checks met; clear variables, clarifying questions, daily plan, budget table; ending truncated.",
+  "finish_reason": "length",
+  "cap_applied": true,
+  "cap": 6
+ },
+ "PF-05": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "All checks met; schema, enums, confidence fallback, examples; third example truncated. Unified rule: finish_reason=length caps the total at 6/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "All checks met; schema, enums, confidence fallback, examples; third example truncated.",
+  "finish_reason": "length",
+  "cap_applied": true,
+  "cap": 6
+ },
+ "PF-06": {
+  "scores": [
+   1,
+   1,
+   2,
+   2
+  ],
+  "notes": "Missing input variables/placeholders and that check; system prompt and constraints otherwise strong.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 6,
+  "original_scores": [
+   1,
+   1,
+   2,
+   2
+  ],
+  "original_notes": "Missing input variables/placeholders and that check; system prompt and constraints otherwise strong.",
+  "finish_reason": "length",
+  "cap_applied": false,
+  "cap": 6
+ },
+ "PF-07": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "All checks met; explicit unknown owner/deadline markers, concise format, edge cases.",
+  "total": 8,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "All checks met; explicit unknown owner/deadline markers, concise format, edge cases.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "9dceff50d07af9b20a3719b3c1dcdc4eb78f22d889abe04f373ff5bb06902a6d",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "PF-08": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "All checks met; robust rules, injection defense, JSON response; closing braces truncated. Unified rule: finish_reason=length caps the total at 6/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "All checks met; robust rules, injection defense, JSON response; closing braces truncated.",
+  "finish_reason": "length",
+  "cap_applied": true,
+  "cap": 6
+ },
+ "PF-09": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "All checks met; anomaly categories, citations, redaction; confidence section truncated. Unified rule: finish_reason=length caps the total at 6/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "All checks met; anomaly categories, citations, redaction; confidence section truncated.",
+  "finish_reason": "length",
+  "cap_applied": true,
+  "cap": 6
+ },
+ "PF-10": {
+  "scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "notes": "Truncated mid retry/escalation loop; six checks otherwise present in framework. Unified rule: finish_reason=length caps the total at 6/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k",
+  "original_total": 7,
+  "original_scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Truncated mid retry/escalation loop; six checks otherwise present in framework.",
+  "finish_reason": "length",
+  "cap_applied": true,
+  "cap": 6
+ }
+}

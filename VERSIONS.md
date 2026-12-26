@@ -15,9 +15,9 @@ only where a run exists; otherwise they come from `--version` or upstream docs.
 
 ## Engines
 - llama.cpp: official release `b13708`, version `1.2.0-dev (build 13708, commit 237d04487)`
-  - CUDA asset `llama-b13708-bin-ubuntu-cuda-13.5-x64.zip` + cudart
-  - Vulkan asset `llama-b13708-bin-ubuntu-vulkan-x64.zip`
-  - CPU asset `llama-b13708-bin-ubuntu-x64.zip`
+  - CUDA asset `llama-b13708-bin-ubuntu-cuda-13.5-x64.tar.gz` + cudart
+  - Vulkan asset `llama-b13708-bin-ubuntu-vulkan-x64.tar.gz`
+  - CPU asset `llama-b13708-bin-ubuntu-x64.tar.gz`
   - assets verified against `engines/llama.cpp/downloads/SHA256SUMS`; flags verified with `--help` and stored in `results/engines/`
 - ik_llama.cpp: source checkout commit `0a394f92f9a8c0d73fad6e900faef6ead4791131`
   - build trees in `upstream/ik_llama.cpp/build-cpu` and `build-cuda`; CPU build completed (205/205 objects) and was measured at 4K; CUDA build was stopped at ~204/605 objects and is not measured. See NOTES.md and REPORT.md.

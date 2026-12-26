@@ -39,10 +39,10 @@
     86.19081885549576,
     102.05696866833621
    ],
-   "decode_tok_s": 20.60216059887074,
+   "decode_tok_s": 20.021607633021993,
    "decode_range": [
-    20.286739484879746,
-    20.74438362147609
+    19.397240267149442,
+    20.586591928457477
    ],
    "read_bytes": 2300153856,
    "read_bytes_range": [
@@ -56,7 +56,7 @@
     0.12417251800070517,
     0.14194436300022062
    ],
-   "cached_tokens": 4103,
+   "reused_tokens": 4092,
    "prompt_n": 4,
    "read_bytes": 262144,
    "read_range": [
@@ -69,7 +69,15 @@
    "swap_used_kb": 3343152,
    "gpu_used_mib": 3344,
    "read_bytes": 11074666496
-  }
+  },
+  "decode_reps": 5,
+  "decode_predicted_n": [
+   256,
+   256,
+   256,
+   256,
+   256
+  ]
  },
  "without_ot": {
   "path": "results/A1-final-q8-4k/bench.json",
@@ -109,10 +117,10 @@
     80.81860565845864,
     90.64256082052762
    ],
-   "decode_tok_s": 15.717674068170087,
+   "decode_tok_s": 19.13895133857826,
    "decode_range": [
-    15.396558223574912,
-    17.120781591293806
+    18.523238783216435,
+    20.230067433558112
    ],
    "read_bytes": 1204224,
    "read_bytes_range": [
@@ -126,7 +134,7 @@
     0.14285392799956753,
     0.14602935800030536
    ],
-   "cached_tokens": 4103,
+   "reused_tokens": 4092,
    "prompt_n": 4,
    "read_bytes": 49152,
    "read_range": [
@@ -139,6 +147,15 @@
    "swap_used_kb": 1956200,
    "gpu_used_mib": 3313,
    "read_bytes": 7414505472
-  }
- }
+  },
+  "decode_reps": 5,
+  "decode_predicted_n": [
+   256,
+   256,
+   256,
+   256,
+   256
+  ]
+ },
+ "decode_source": "results/decode-interleaved/decode.json"
 }

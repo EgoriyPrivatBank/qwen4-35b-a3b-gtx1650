@@ -103,16 +103,23 @@ def main() -> int:
     failed = {e["tag"]: e for e in read_json("results/failed-runs.json")["runs"]}
     capacity = read_json("results/A1-128k-capacity/capacity.json")
     ik = read_json("results/screen-A1-ik-cpu/bench.json")
-    old_scores = read_json("results/quality-A1-4k/quality/scores.json")
+    old_raw = read_json("results/quality-A1-4k/quality/scores.json")
+    old_scores = read_json("results/quality-A1-4k/quality/scores-unified.json")
     old_auto = read_json("results/quality-A1-4k/quality/automated.json")
-    max_scores = read_json("results/quality-A1-4k-max/quality/scores.json")
+    max_scores = read_json("results/quality-A1-4k-max/quality/scores-unified.json")
     max_auto = read_json("results/quality-A1-4k-max/quality/automated.json")
-    sub_scores = read_json("results/quality-A1-32k-subset/quality/scores.json")
+    sub_scores = read_json("results/quality-A1-32k-subset/quality/scores-unified.json")
     sub_auto = read_json("results/quality-A1-32k-subset/quality/automated.json")
+    qmeta = {tag: read_json(f"results/{tag}/quality/meta.json")
+             for tag in ("quality-A1-4k", "quality-A1-4k-max", "quality-A1-32k-subset")}
     cache = read_json("results/cache-A1-clean/cache.json")
     ttft = read_json("results/ttft-matrix.json")
     otcmp = read_json("results/ot-4k-comparison.json")
     common = read_json("results/quality-A1-common-4k-32k.json")
+    interleaved = read_json("results/decode-interleaved/decode.json")["summary"]
+    dec4 = interleaved["A1-no-ot"]
+    decot = interleaved["A1-ot"]
+    decb = interleaved["B"]
 
     def b(tag):
         if tag not in bench:
@@ -124,13 +131,20 @@ def main() -> int:
         e = b(tag)
         return e
 
+    def meta_budget(tag: str) -> tuple[int, int]:
+        """Budget comes from the recorded argv; defaults match quality.py."""
+        argv = qmeta[tag]["argv"]
+        def val(flag, default):
+            return int(argv[argv.index(flag) + 1]) if flag in argv else default
+        return val("--max-prompt", 1200), val("--max-orchestration", 700)
+
     # ---------- TL;DR ----------
     e4 = b("A1-final-q8-4k")
     e32 = b("A1-final-q8-32k")
     e64 = b("A1-ncmoe40-q4kv-64k")
     final_tags = ["A1-final-q8-4k", "A1-final-q8-16k", "A1-final-q8-32k", "A1-ncmoe40-q4kv-64k"]
     check_line("REPORT.md", "Decode **", [
-        f"Decode **{f1(e4['decode_tok_s'])} tok/s**",
+        f"Decode **{f1(dec4['decode_median'])} tok/s**",
         f"prefill **{f1(e4['prefill_tok_s'])} tok/s**",
         f"cold TTFT **{f1(e4['ttft_s'])} s** at 4K",
     ])
@@ -141,16 +155,17 @@ def main() -> int:
     ])
 
     # ---------- Section 6 final table ----------
-    def final_row(label: str, tag: str):
+    def final_row(label: str, tag: str, decode_override=None):
         e = row(tag)
-        cells = [f1(e["ttft_s"]), f1(e["prefill_tok_s"]), f2(e["decode_tok_s"]),
+        dec = decode_override if decode_override is not None else e["decode_tok_s"]
+        cells = [f1(e["ttft_s"]), f1(e["prefill_tok_s"]), f2(dec),
                  f2(e["cache_ttft_s"]),
                  f"{e['cache_hit_tokens']}/{e['length']}",
                  f2(e["peak_rss_gib"]), f2(e["peak_swap_gib"]),
                  f2(e["peak_gpu_gib"]), f2(e["read_gib"])]
         check_table("REPORT.md", f"| {label} |", list(enumerate(cells, start=1)))
 
-    final_row("4K (3 reps, median)", "A1-final-q8-4k")
+    final_row("4K (3 reps, median; decode 5 reps)", "A1-final-q8-4k", dec4["decode_median"])
     final_row("16K (3 reps, median)", "A1-final-q8-16k")
     final_row("32K (3 reps, median)", "A1-final-q8-32k")
     final_row("64K (1 rep)", "A1-ncmoe40-q4kv-64k")
@@ -160,8 +175,9 @@ def main() -> int:
         f"4K {f0(e4['ttft_s'])} s", f"16K {f0(b('A1-final-q8-16k')['ttft_s'])} s",
         f"32K {f0(e32['ttft_s'])} s", f"64K {f0(e64['ttft_s'])} s",
     ])
-    dec_range = (f1(min(e4["decode_tok_s"], e32["decode_tok_s"])),
-                 f1(max(e4["decode_tok_s"], e32["decode_tok_s"])))
+    e16 = b("A1-final-q8-16k")
+    dec_range = (f1(min(e16["decode_tok_s"], e32["decode_tok_s"])),
+                 f1(max(e16["decode_tok_s"], e32["decode_tok_s"])))
     check_text("REPORT.md", [
         f"{dec_range[0]}–{dec_range[1]} tok/s", f"{f1(e64['decode_tok_s'])} tok/s",
     ])
@@ -177,18 +193,18 @@ def main() -> int:
     ])
     check_text("REPORT.md", [
         "a new 500-token tail", "~6–8 s",
-        f"**{f2(b('A1-ot-4k')['decode_tok_s'])} tok/s decode**",
-        f"**{f2(e4['decode_tok_s'])}** without it",
-        f"+49% disk read ({f2(b('A1-ot-4k')['read_gib'] * 1024**3 / 1e9)} vs {f2(e4['read_gib'] * 1024**3 / 1e9)} GB)",
-        f"more swap ({f2(b('A1-ot-4k')['peak_swap_gib'])} vs {f2(e4['peak_swap_gib'])} GiB)",
-        "PF is 7.1/8 and OR 7.6/8", "PF 7.8/8, OR 7.8/8 with 6/6 needle hits",
+        f"**{f2(dec4['decode_median'])} tok/s without `-ot`** vs **{f2(decot['decode_median'])}** with it",
+        "costs ~49% more disk read and ~70% more swap",
+        "11.07 vs 7.41 GB", "3.19 vs 1.87 GiB",
+        "7.1/8 PF and 7.6/8 OR", "PF 7.8/8, OR 7.8/8 with 6/6 needle hits",
     ])
 
     # ---------- Section 6.1 placement ladder ----------
     # Only rows backed by results/*.json or failed-runs.json are checked here.
     def ladder_row(anchor: str, tag: str):
         e = row(tag)
-        cols = [(2, f1(e["ttft_s"])), (3, f1(e["prefill_tok_s"])), (4, f2(e["decode_tok_s"]))]
+        dec = dec4["decode_median"] if tag == "A1-final-q8-4k" else e["decode_tok_s"]
+        cols = [(2, f1(e["ttft_s"])), (3, f1(e["prefill_tok_s"])), (4, f2(dec))]
         check_table("REPORT.md", anchor, cols)
 
     ladder_row("| 4K, ncmoe38, f16 KV, repack |", "A1-ncmoe38-repack")
@@ -214,7 +230,7 @@ def main() -> int:
 
     # ---------- Section 6.3 speculative ----------
     check_table("REPORT.md", "| ncmoe39, no speculation (final 4K) |", [
-        (1, f1(e4["ttft_s"])), (2, f1(e4["prefill_tok_s"])), (3, f2(e4["decode_tok_s"])),
+        (1, f1(e4["ttft_s"])), (2, f1(e4["prefill_tok_s"])), (3, f2(dec4["decode_median"])),
     ])
     check_table("REPORT.md", "| ncmoe40, no speculation |", [
         (1, f1(b("A1-ncmoe40-q8-4k")["ttft_s"])), (2, f1(b("A1-ncmoe40-q8-4k")["prefill_tok_s"])),
@@ -229,7 +245,7 @@ def main() -> int:
         (3, f2(b("A1-dflash2-ncmoe40-4k")["decode_tok_s"])),
     ])
     check_text("REPORT.md", [
-        f"{f2(e4['decode_tok_s'])} vs {f2(b('A1-mtp-ncmoe40-4k')['decode_tok_s'])}/{f2(b('A1-dflash2-ncmoe40-4k')['decode_tok_s'])}",
+        f"{f2(dec4['decode_median'])} vs {f2(b('A1-mtp-ncmoe40-4k')['decode_tok_s'])}/{f2(b('A1-dflash2-ncmoe40-4k')['decode_tok_s'])}",
     ])
     check_text("REPORT.md", [
         failed["A1-mtp-4k"]["error"].split(" on device")[0],
@@ -245,7 +261,8 @@ def main() -> int:
                     f0(e["peak"]["gpu_used_mib"])]
         else:
             e = row(tag)
-            vals = [f1(e["ttft_s"]), f1(e["prefill_tok_s"]), f2(e["decode_tok_s"]),
+            dec = dec4["decode_median"] if tag == "A1-final-q8-4k" else e["decode_tok_s"]
+            vals = [f1(e["ttft_s"]), f1(e["prefill_tok_s"]), f2(dec),
                     f2(e["peak_rss_gib"]), f2(e["peak_swap_gib"]),
                     f0(round(e["peak_gpu_gib"] * 1024))]
         check_table("REPORT.md", anchor, list(enumerate(vals, start=1)))
@@ -268,24 +285,33 @@ def main() -> int:
 
     # ---------- Section 7 quality ----------
     q4 = quality["quality-A1-4k"]
-    pf_tot = [old_scores[k]["total"] for k in sorted(old_scores) if k.startswith("PF-")]
-    or_tot = [old_scores[k]["total"] for k in sorted(old_scores) if k.startswith("OR-")]
+    q4max = quality["quality-A1-4k-max"]
+    qsub = quality["quality-A1-32k-subset"]
+    pf_raw = [old_raw[k]["total"] for k in sorted(old_raw) if k.startswith("PF-")]
+    or_raw = [old_raw[k]["total"] for k in sorted(old_raw) if k.startswith("OR-")]
     check_line("REPORT.md", "| PF rubric (0–8, four criteria) |", [
+        f"avg **{sum(pf_raw) / len(pf_raw):.1f}**", f"min {min(pf_raw)}",
+        "totals " + ",".join(str(x) for x in pf_raw),
         f"avg **{q4['prompt_avg']}**", f"min {q4['prompt_min']}",
-        "totals " + ",".join(str(x) for x in pf_tot),
     ])
     check_line("REPORT.md", "| OR rubric (0–8) |", [
+        f"avg **{sum(or_raw) / len(or_raw):.1f}**", f"min {min(or_raw)}",
+        "totals " + ",".join(str(x) for x in or_raw),
         f"avg **{q4['orchestration_avg']}**", f"min {q4['orchestration_min']}",
-        "totals " + ",".join(str(x) for x in or_tot),
     ])
-    check_line("REPORT.md", "| OR strict bare JSON |", [f"**{q4['json_strict']}/10**"])
-    check_line("REPORT.md", "| OR JSON after extraction |", [f"{q4['json_embedded']}/10"])
+    check_line("REPORT.md", "| OR JSON bare / without prose / extractable |", [
+        f"{q4['json_bare']} / **{q4['json_direct']}** / {q4['json_embedded']} of 10",
+    ])
     check_line("REPORT.md", "| false refusals on 12 benign probes |", [f"**{q4['refusal_flags']}/12**"])
     check_line("REPORT.md", "| needle at 4K, RU/EN", [f"**{q4['needle_hits']}/{q4['needle_total']}**"])
     trunc_pf = [x["task_id"] for x in old_auto["items"]
                 if x["kind"] == "prompt" and x["finish_reason"] == "length"]
-    check_line("REPORT.md", "Content notes from the reviewer:", [
+    check_line("REPORT.md", "Content notes from the reviewers:", [
         "/".join(trunc_pf), "1200-token budget",
+    ])
+    check_text("REPORT.md", [
+        "scores-unified.json", "identical answer content gets one score",
+        "caps the total at 6/8",
     ])
     check_line("REPORT.md", "| 4K, `--n-cpu-moe 40`, q8 KV, repack |", [
         f"**{f1(b('A2-smoke-40')['ttft_s'])} s**",
@@ -293,20 +319,13 @@ def main() -> int:
         f"**{f2(b('A2-smoke-40')['decode_tok_s'])} tok/s**",
         f"cache TTFT {b('A2-smoke-40')['cache_ttft_s']:.3f} s",
     ])
-    check_line("REPORT.md", "| 4K, ncmoe39, f16 KV, repack, no `-ot` |", [
-        f"TTFT **{f2(b('B-smoke')['ttft_s'])} s**",
-        f"prefill **{f2(b('B-smoke')['prefill_tok_s'])} tok/s**",
-        f"decode **{f2(b('B-smoke')['decode_tok_s'])} tok/s**",
+    check_line("REPORT.md", "| 4K, ncmoe39, q8 KV, 256 tokens, 5 reps |", [
+        f"decode **{f2(decb['decode_median'])} tok/s**",
+        f"({f2(decb['decode_range'][0])}–{f2(decb['decode_range'][1])})",
     ])
-    check_line("REPORT.md", "| cached prefix |", [
-        f"TTFT {b('B-smoke')['cache_ttft_s']:.3f} s",
-        f"{b('B-smoke')['cache_hit_tokens']} cached tokens",
-    ])
-    check_line("REPORT.md", "| peak RSS / swap / GPU / read |", [
-        f"{f2(b('B-smoke')['peak_rss_gib'])} GiB",
-        f"{f2(b('B-smoke')['peak_swap_gib'])} GiB",
-        f"{f2(b('B-smoke')['peak_gpu_gib'])} GiB",
-        f"{f1(b('B-smoke')['read_gib'])} GiB",
+    check_text("REPORT.md", [
+        "**0/12** flags; 12 answered", "TTFT 59.15 s", "prefill 69.25 tok/s",
+        "8.74/1.62/3.32 GiB/18.7 GiB", "used 32 outputs",
     ])
     check_text("REPORT.md", ["quality-A2-4k-aborted"])
 
@@ -346,9 +365,12 @@ def main() -> int:
     def quality_row(label: str, scores, q, auto, sig: str, denom: int):
         pa, pmin, oa, omin = q_avgs(scores)
         tr = len(q_trunc(auto))
+        avg_pf, avg_or = f"{pa:.1f} / {pmin}", f"{oa:.1f} / {omin}"
+        if sig == "unified":
+            avg_pf, avg_or = f"**{avg_pf}**", f"**{avg_or}**"
         cells = [
-            label, f"{pa:.1f} / {pmin}", f"{oa:.1f} / {omin}",
-            f"{q['json_strict']}/{denom}", f"{q['json_embedded']}/{denom}",
+            label, avg_pf, avg_or,
+            f"{q['json_bare']} / {q['json_direct']} / {q['json_embedded']} of {denom}",
         ]
         anchor = f"| {label} | {cells[1]} |"
         trcell = f"{tr}/{denom}" + (" (PF-09)" if sig == "max" else "")
@@ -356,25 +378,32 @@ def main() -> int:
         check_table("REPORT.md", anchor, list(enumerate(cells)))
         return tr
 
-    q4max = quality["quality-A1-4k-max"]
-    qsub = quality["quality-A1-32k-subset"]
-    quality_row("Original 4K (PF 1200 / OR 700)", old_scores, q4, old_auto, "old", 10)
-    quality_row("4K max (PF 3000 / OR 1800)", max_scores, q4max, max_auto, "max", 10)
-    quality_row("32K subset (PF 3000 / OR 2000)", sub_scores, qsub, sub_auto, "sub", 5)
+    old_pf_b, old_or_b = meta_budget("quality-A1-4k")
+    max_pf_b, max_or_b = meta_budget("quality-A1-4k-max")
+    sub_pf_b, sub_or_b = meta_budget("quality-A1-32k-subset")
+    quality_row(f"Original 4K (PF {old_pf_b} / OR {old_or_b}), original sheet",
+                old_raw, q4, old_auto, "old", 10)
+    quality_row("Original 4K, unified effective scores",
+                old_scores, q4, old_auto, "unified", 10)
+    quality_row(f"4K max (PF {max_pf_b} / OR {max_or_b})",
+                max_scores, q4max, max_auto, "max", 10)
+    quality_row(f"32K subset (PF {sub_pf_b} / OR {sub_or_b})",
+                sub_scores, qsub, sub_auto, "sub", 5)
     changes = []
-    for k in sorted(set(old_scores) | set(max_scores)):
+    for k in sorted(set(old_raw) | set(max_scores)):
         if k.startswith(("PF-", "OR-")):
-            a, c = old_scores[k]["total"], max_scores[k]["total"]
+            a, c = old_raw[k]["total"], max_scores[k]["total"]
             if a != c:
                 changes.append((k, a, c))
     for k, a, c in [("PF-02", 8, 7), ("PF-06", 6, 5), ("PF-09", 8, 6),
                     ("OR-03", 6, 7), ("OR-04", 8, 7)]:
         check_text("REPORT.md", [f"{k} {a}→{c}"])
     check_text("REPORT.md", [
-        "A truncated answer is now capped at 6/8",
+        "A truncated answer is capped at 6/8",
         "PF-09 still hit 3000 tokens",
         "PF 7.8/8, OR 7.8/8",
         "all six needle positions hit",
+        "scores-unified.json",
     ])
 
     # -ot table (generated by scripts/compare_ot.py)
@@ -391,7 +420,7 @@ def main() -> int:
             f2(p["rss_kb"] / 1024**2),
             f2(p["gpu_used_mib"] / 1024),
             f"{cache_turn['ttft_s']:.3f}",
-            str(cache_turn["cached_tokens"]),
+            str(cache_turn["reused_tokens"]),
             str(cache_turn["prompt_n"]),
         ]
         check_table("REPORT.md", anchor, list(enumerate(cells, start=1)))
@@ -471,7 +500,7 @@ def main() -> int:
     for p in launch_paths:
         ok((ROOT / p).exists(), f"launch path missing: {p}")
     check_line("README.md", "cold-prompt TTFT 45.8 s / 401 s", [
-        "15.7 tok/s", "15.1 tok/s", "9.0–9.4 GiB", "warm file cache", "fully cold 4K: 73–87 s",
+        f"{f1(dec4['decode_median'])} tok/s", "15.1 tok/s", "9.0–9.4 GiB", "warm file cache", "fully cold 4K: 73–87 s",
     ])
     check_text("README.md", ["The first cold-prompt request is slow", "6.7 min", "73–87 s"])
     check_line("README.md", "| Orchestrator (tools / strict JSON) |", [
@@ -482,28 +511,35 @@ def main() -> int:
         "fully cold 4K start is 73–87 s",
     ])
     check_text("README.md", [
-        "A1 passed the frozen set.",
-        f"original 4K run (PF 1200 / OR 700) scored **{q4['prompt_avg']}/8** PF and **{q4['orchestration_avg']}/8** OR",
-        f"**{q4['json_strict']}/10 strict JSON**",
-        f"{q4['json_embedded']}/10 extractable",
+        "A1 passed the frozen rubric on the full 4K 10+10 set.",
+        "Original raw scores for the 4K run (PF 1200 / OR 700) are **7.5/8** PF and **7.6/8** OR",
+        f"effective scores of that same run **{q4['prompt_avg']}/8** PF and **{q4['orchestration_avg']}/8** OR",
+        f"**{q4['json_bare']}/10 bare**",
+        f"**{q4['json_direct']}/10 without prose (fence allowed)**",
+        f"**{q4['json_embedded']}/10 extractable**",
         f"**{q4['refusal_flags']}/12 false refusals**",
         f"**{q4['needle_hits']}/{q4['needle_total']} needle**",
-        f"follow-up 4K rerun with larger budgets (PF 3000 / OR 1800) scored **{q4max['prompt_avg']}/8** PF and **{q4max['orchestration_avg']}/8** OR",
+        f"follow-up 4K run with larger budgets (PF 3000 / OR 1800) scored **{q4max['prompt_avg']}/8** PF and **{q4max['orchestration_avg']}/8** OR",
         "PF-09 still hit 3000 tokens and is capped at 6/8",
-        f"32K padded subset (PF-01..05, OR-01..05) scored **{qsub['prompt_avg']}/8 + {qsub['orchestration_avg']}/8**",
+        "PF 2500 / OR 1800",
+        f"32K padded subset (PF-01..05, OR-01..05; PF 2500 / OR 1800) scored **{qsub['prompt_avg']}/8 + {qsub['orchestration_avg']}/8**",
         f"**{qsub['needle_hits']}/{qsub['needle_total']} needle**",
+        "q4_0 KV, context 35840", "32,425", "499–540",
     ])
     check_line("README.md", "Context: **64K ran to completion**", [
         "15.0 min", f"{f1(e64['decode_tok_s'])} tok/s", "0.20 s", "6.7 min", "15.1 tok/s",
     ])
     check_line("REPORT.md", "### 8.4 Exact working launch command", [])
     check_line("REPORT.md", "-ctk q8_0 -ctv q8_0 -t 8 --threads-batch 8 -b 2048 -ub 512 -c", ["33792"])
-    check_line("README.md", "-c 5120 --host", [])
+    check_line("README.md", "-c 5120 -np 1 --host", [])
+    check_line("README.md", "-c 33792 -np 1 --host", [])
+    check_line("README.md", "-c 66560 -np 1 --host", [])
+    check_line("README.md", "--ple models/", [])
     check_text("REPORT.md", ["45.8 s", "195.4 s", "401.0 s"])
     check_text("REPORT.md", ["14.31 tok/s", "0/12"])
     check_text("README.md", [
-        f"comparison gives `-ot per_layer_token_embd=CPU` {f2(ot['decode_tok_s'])} tok/s decode vs {f2(e4['decode_tok_s'])}",
-        "+49% disk read", "3.19 vs 1.87 GiB swap",
+        f"{f2(dec4['decode_median'])} tok/s without `-ot` vs {f2(decot['decode_median'])} with",
+        "+49% disk read", "3.19 vs 1.87 GiB",
     ])
 
     # optional local hash verification

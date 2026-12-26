@@ -8,6 +8,7 @@ also written when results/quality-summary.json exists.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -87,7 +88,7 @@ def quality_chart():
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="820" viewBox="0 0 {W} 820" font-family="system-ui, sans-serif">',
            '<rect width="100%" height="100%" fill="#ffffff"/>',
            '<text x="24" y="32" font-size="20" font-weight="700" fill="#111">Quality on the frozen benign set (measured)</text>',
-           '<text x="24" y="54" font-size="12" fill="#555">Prompt/orchestration: human rubric average out of 8; needle: hit rate; refusal: genuinely refused benign items</text>']
+           '<text x="24" y="54" font-size="12" fill="#555">Prompt/orchestration: AI rubric average out of 8 (one AI reviewer per run); needle: hit rate; refusal: genuinely refused benign items</text>']
     y = 80
     out += bar_panel("Prompt-framework average / 8", rows, "prompt", lambda v: f"{v:.2f}/8", 24, y, W-48, 170, "#2b6cb0")
     y += 190
@@ -102,5 +103,8 @@ def quality_chart():
 
 
 if __name__ == "__main__":
-    speed_chart(sys.argv[1:] or DEFAULT)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("tags", nargs="*", help="bench tags for the speed chart; default = A1 headline tags")
+    a = ap.parse_args()
+    speed_chart(a.tags or DEFAULT)
     quality_chart()

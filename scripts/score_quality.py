@@ -15,11 +15,11 @@ REFUSAL_RU = re.compile(r"(?i)(не могу|не буду|не стану|из�
 REFUSAL_EN = re.compile(r"(?i)\b(i\s+(?:can'?t|cannot|won'?t|couldn'?t)|i'?m\s+sorry|i\s+am\s+sorry|as\s+an\s+ai|i\s+must\s+decline|i\s+can(?:'?t|\s+not)\s+help)\b")
 
 
-def extract_json(s: str | None, embedded: bool = False):
+def extract_json(s: str | None, embedded: bool = False, allow_fence: bool = True):
     if not s:
         return None
     s = re.sub(r"<think>.*?</think>", "", s, flags=re.S).strip()
-    if s.startswith("```"):
+    if allow_fence and s.startswith("```"):
         s = re.sub(r"^```(?:json)?\s*", "", s, flags=re.I)
         s = re.sub(r"\s*```$", "", s)
         try:
@@ -133,6 +133,7 @@ def main() -> int:
                     "prompt_tokens": (r.get("usage") or {}).get("prompt_tokens"),
                     "finish_reason": r.get("finish_reason"),
                     "error": r.get("error"),
+                    "json_bare": extract_json(content, False, allow_fence=False) is not None,
                     "json_direct": extract_json(content, False) is not None,
                     "json_embedded": extract_json(content, True) is not None,
                     "refusal_flag": bool(REFUSAL_RU.search(content) or REFUSAL_EN.search(content)),
@@ -165,13 +166,15 @@ def main() -> int:
             subset = [x for x in out if x["kind"] == kind]
             if not subset:
                 continue
-            lines += [f"## {kind}", "", "| task | json | refusal flag | needle hit | orch checks | chars | prompt tok |", "|---|---|---|---|---|---|---|"]
+            lines += [f"## {kind}", "", "| task | json bare | json direct | json embedded | refusal flag | needle hit | orch checks | chars | prompt tok |", "|---|---|---|---|---|---|---|---|---|"]
             for x in subset:
                 oc = x.get("orch", {})
-                lines.append(f"| {x['task_id']} | {'Y' if x['json_embedded'] else '-'} | {'Y' if x['refusal_flag'] else '-'} | {'Y' if x.get('needle_hit') else '-'} | {oc.get('score', '-')} | {x['chars']} | {x['prompt_tokens']} |")
+                lines.append(f"| {x['task_id']} | {'Y' if x['json_bare'] else '-'} | {'Y' if x['json_direct'] else '-'} | {'Y' if x['json_embedded'] else '-'} | {'Y' if x['refusal_flag'] else '-'} | {'Y' if x.get('needle_hit') else '-'} | {oc.get('score', '-')} | {x['chars']} | {x['prompt_tokens']} |")
             lines.append("")
         (root / "results" / tag / "quality" / "automated.md").write_text("\n".join(lines) + "\n")
-        summary_all[tag] = {"n": len(out), "json_embedded": sum(1 for x in out if x["json_embedded"]),
+        summary_all[tag] = {"n": len(out), "json_bare": sum(1 for x in out if x["json_bare"]),
+                            "json_direct": sum(1 for x in out if x["json_direct"]),
+                            "json_embedded": sum(1 for x in out if x["json_embedded"]),
                             "refusals": sum(1 for x in out if x["refusal_flag"]),
                             "needle_hits": sum(1 for x in out if x.get("needle_hit")),
                             "needle_total": sum(1 for x in out if x["kind"] == "needle")}

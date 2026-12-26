@@ -159,7 +159,7 @@ def main() -> int:
                 cold["read_bytes_delta"] = io1.get("read_bytes", 0) - io0.get("read_bytes", 0)
                 cold["rchar_delta"] = io1.get("rchar", 0) - io0.get("rchar", 0)
                 run["reps"].append({"rep": rep, "cold": cold, "cache": cache})
-                print(f"  rep {rep}: cold ttft={cold.get('ttft_s')} prefill={cold.get('timings', {}).get('prompt_per_second')} decode={cold.get('timings', {}).get('predicted_per_second')} cached={cold.get('tokens_cached')} cache_ttft={cache.get('ttft_s') if cache else None} cache_cached={cache.get('tokens_cached') if cache else None}", flush=True)
+                print(f"  rep {rep}: cold ttft={cold.get('ttft_s')} prefill={cold.get('timings', {}).get('prompt_per_second')} decode={cold.get('timings', {}).get('predicted_per_second')} prompt_n={cold.get('timings', {}).get('prompt_n')} cache_n={cold.get('timings', {}).get('cache_n')} cache_ttft={cache.get('ttft_s') if cache else None}", flush=True)
             run["peak"] = L.stop_server(srv)
             srv = None
         except Exception as e:
@@ -178,12 +178,12 @@ def main() -> int:
             "cold_prompt_per_s_median": median([c.get("timings", {}).get("prompt_per_second") for c in colds]),
             "cold_decode_per_s_median": median([c.get("timings", {}).get("predicted_per_second") for c in colds]),
             "cold_wall_s_median": median([c.get("wall_s") for c in colds]),
-            "cold_prompt_tokens_median": median([c.get("tokens_evaluated") for c in colds]),
-            "cold_cached_tokens_median": median([c.get("tokens_cached") for c in colds]),
+            "cold_prompt_tokens_median": median([c.get("timings", {}).get("prompt_n") for c in colds]),
+            "cold_reused_tokens_median": median([c.get("timings", {}).get("cache_n") for c in colds]),
             "cold_read_bytes_median": median([c.get("read_bytes_delta") for c in colds]),
             "cache_ttft_s_median": median([c.get("ttft_s") for c in caches]),
-            "cache_prompt_tokens_median": median([c.get("tokens_evaluated") for c in caches]),
-            "cache_cached_tokens_median": median([c.get("tokens_cached") for c in caches]),
+            "cache_prompt_tokens_median": median([c.get("timings", {}).get("prompt_n") for c in caches]),
+            "cache_reused_tokens_median": median([c.get("timings", {}).get("cache_n") for c in caches]),
             "cache_decode_per_s_median": median([c.get("timings", {}).get("predicted_per_second") for c in caches]),
             "peak_rss_kb": run.get("peak", {}).get("rss_kb"),
             "peak_hwm_kb": run.get("peak", {}).get("hwm_kb"),

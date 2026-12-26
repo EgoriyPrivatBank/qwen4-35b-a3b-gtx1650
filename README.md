@@ -22,12 +22,11 @@ scripts in this repository; source-only claims are marked in `REPORT.md`.
 
 | Role | Recommended setup | Why |
 |---|---|---|
-| Prompt / prompt-framework authoring | **A1** (Unsloth `UD-IQ2_XS`), llama.cpp b13708 CUDA, `--n-cpu-moe 39` + `q8_0` KV, repack, 4K–32K | 15.7 tok/s decode at 4K, 15.1 tok/s at 32K; cold-prompt TTFT 45.8 s / 401 s with a warm file cache (fully cold 4K: 73–87 s); full-prefix cache TTFT ~0.14–0.16 s, a new 500-token tail costs ~6–8 s; peak RSS 9.0–9.4 GiB |
+| Prompt / prompt-framework authoring | **A1** (Unsloth `UD-IQ2_XS`), llama.cpp b13708 CUDA, `--n-cpu-moe 39` + `q8_0` KV, repack, 4K–32K | 19.1 tok/s decode at 4K (256-token interleaved; §10.9), 15.1 tok/s at 32K (32-token run); cold-prompt TTFT 45.8 s / 401 s with a warm file cache (fully cold 4K: 73–87 s); full-prefix cache TTFT ~0.14–0.16 s, a new 500-token tail costs ~6–8 s; peak RSS 9.0–9.4 GiB |
 | Orchestrator (tools / strict JSON) | **Do not use this model interactively on this PC.** Untested hypothesis: use a smaller 7–14B instruct model on the GPU for routing, and keep Qwen4 for offline prompt generation | cold 4K is 0.75–1.5 min depending on the file cache; 32K is ~7 min with a warm file cache. A stable agent prefix caches well, but latency still blocks a multi-call loop; the 7–14B hybrid is not measured here |
-| Larger-context / higher-quality original | **A2** (`UD-IQ3_XXS`) if RAM allows; **A3** (QUASAR QAT `Q4_K_M`) for maximum quality at the cost of speed | 3-bit/4-bit tiers trade RAM/disk traffic for quality; see REPORT §6–7 |
-| Abliterated / uncensored comparison | **B** (SC117 abliterated UD-IQ2_XS), same PLE table: 4K decode **20.5 tok/s**, 0/12 false refusals; C (nokeepai Unbound IQ2_M) download stopped incomplete | speed/refusal screen only; see REPORT §7.3 and §9 |
+| Abliterated / uncensored comparison | **B** (SC117 abliterated UD-IQ2_XS), same PLE table: 4K decode **19.9 tok/s** (256-token interleaved, q8 KV), 0/12 false refusals; C (nokeepai Unbound IQ2_M) download stopped incomplete | speed/refusal screen only; see REPORT §7.3 and §9 |
 
-Context: **64K ran to completion** (15.0 min cold-prompt prefill with a warm file cache, 12.6 tok/s decode, 0.20 s cached prefix), but it needs `q4_0` KV and `--n-cpu-moe 40`; q8 KV OOMed. **32K** is the stable q8-KV point (6.7 min cold-prompt prefill with a warm file cache, 15.1 tok/s decode); a cached prefix is interactive, a cold prompt is not. **128K** is a capacity probe (server load + short prompt), not a full prefill benchmark; see REPORT §6.2. A follow-up with a new 500-token tail re-evaluates 501 tokens and costs ~6–8 s at every length (§10.2).
+Context: **64K ran to completion** (15.0 min cold-prompt prefill with a warm file cache, 12.6 tok/s decode from a 32-token run, 0.20 s cached prefix), but it needs `q4_0` KV and `--n-cpu-moe 40`; q8 KV OOMed. **32K** is the stable q8-KV point (6.7 min cold-prompt prefill with a warm file cache, 15.1 tok/s decode from a 32-token run); a cached prefix is interactive, a cold prompt is not. **128K** is a capacity probe (server load + short prompt), not a full prefill benchmark; see REPORT §6.2. A follow-up with a new 500-token tail re-evaluates 501 tokens and costs ~6–8 s at every length (§10.2).
 
 ## Hardware and stack
 
@@ -58,15 +57,29 @@ python3 scripts/download.py A1_unsloth_UD-IQ2_XS tools_MTP_DFlash2
 
 # 2. Get the official llama.cpp b13708 CUDA asset and unpack it.
 #    (See VERSIONS.md and configs/engines.json for asset names and SHA256SUMS.)
+base_url="https://github.com/ggml-org/llama.cpp/releases/download/b13708"
+mkdir -p engines/llama.cpp/downloads engines/llama.cpp/cuda
+for f in llama-b13708-bin-ubuntu-cuda-13.5-x64.tar.gz \
+         cudart-llama-b13708-bin-ubuntu-cuda-13.5-x64.tar.gz SHA256SUMS; do
+  [ -s "engines/llama.cpp/downloads/$f" ] || \
+    curl -fL --retry 3 -o "engines/llama.cpp/downloads/$f" "$base_url/$f"
+done
+(cd engines/llama.cpp/downloads && \
+  grep -E '(llama-b13708-bin-ubuntu-cuda-13\.5-x64\.tar\.gz|cudart-llama-b13708-bin-ubuntu-cuda-13\.5-x64\.tar\.gz)$' SHA256SUMS \
+    | sha256sum -c -)
+tar -xzf engines/llama.cpp/downloads/llama-b13708-bin-ubuntu-cuda-13.5-x64.tar.gz \
+  --strip-components=1 -C engines/llama.cpp/cuda
+tar -xzf engines/llama.cpp/downloads/cudart-llama-b13708-bin-ubuntu-cuda-13.5-x64.tar.gz \
+  --strip-components=1 -C engines/llama.cpp/cuda
 export LD_LIBRARY_PATH="$PWD/engines/llama.cpp/cuda:${LD_LIBRARY_PATH:-}"
 
 # 3. 4K chat server, loopback only.
 engines/llama.cpp/cuda/llama-server \
   -m models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf \
-  -ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
-  -c 5120 --host 127.0.0.1 --port 8080 \
+  --ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
+  -c 5120 -np 1 --host 127.0.0.1 --port 8080 \
   --load-mode mmap --lazy-mode on \
-  --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0 \
+  -ngl 99 --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0 \
   -t 8 --threads-batch 8 -b 2048 -ub 512
 ```
 
@@ -76,15 +89,19 @@ The first cold-prompt request is slow (about 46 s at 4K, 3.3 min at 16K,
 Reusing the same prompt prefix is fast (`cache_prompt`); a new 500-token tail
 re-evaluates 501 tokens and costs ~6–8 s (REPORT §10.2).
 
+All three commands set `-np 1`. Without it `llama-server` defaults to automatic
+slot count, multiplies the KV allocation, and 32K with `q8_0` KV can fail on 4 GB
+VRAM.
+
 **32K, stable point (measured):**
 
 ```bash
 engines/llama.cpp/cuda/llama-server \
   -m models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf \
-  -ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
-  -c 33792 --host 127.0.0.1 --port 8080 \
+  --ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
+  -c 33792 -np 1 --host 127.0.0.1 --port 8080 \
   --load-mode mmap --lazy-mode on \
-  --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0 \
+  -ngl 99 --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0 \
   -t 8 --threads-batch 8 -b 2048 -ub 512
 ```
 
@@ -93,28 +110,58 @@ engines/llama.cpp/cuda/llama-server \
 ```bash
 engines/llama.cpp/cuda/llama-server \
   -m models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf \
-  -ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
-  -c 66560 --host 127.0.0.1 --port 8080 \
+  --ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
+  -c 66560 -np 1 --host 127.0.0.1 --port 8080 \
   --load-mode mmap --lazy-mode on \
-  --n-cpu-moe 40 -fa on -ctk q4_0 -ctv q4_0 \
+  -ngl 99 --n-cpu-moe 40 -fa on -ctk q4_0 -ctv q4_0 \
   -t 8 --threads-batch 8 -b 2048 -ub 512
 ```
 
-> **`-ot` is optional, not a trap (corrected measurement).** A 4K, three-rep
-> comparison gives `-ot per_layer_token_embd=CPU` 20.60 tok/s decode vs 15.72
-> without it, at +49% disk read and 3.19 vs 1.87 GiB swap. The earlier “<1 tok/s”
-> reading came from a 4-token probe and does not reproduce. The launch commands
-> keep `-ot` off for lower read/swap. See REPORT §10.5.
+> **`-ot` is not a decode win (corrected measurement).** A 5-rep, 256-token
+> interleaved 4K run gives 19.14 tok/s without `-ot` vs 20.02 with
+> `-ot per_layer_token_embd=CPU` (ranges 18.52–20.23 vs 19.40–20.59, overlapping).
+> The difference is within run-to-run spread, so no decode advantage is claimed.
+> The controlled three-rep bench still shows +49% disk read (11.07 vs 7.41 GB)
+> and more swap (3.19 vs 1.87 GiB) with `-ot`; the launch commands keep it off.
+> See REPORT §10.5 and §10.9.
 
 ## Reproduce the benchmarks
 
 ```bash
-# speed: cold prefill, decode, cached prompt, RSS/VRAM/swap/disk
-python3 scripts/bench.py --variant A1 --lengths 4096,16384,32768,65536 --repeats 3 --tag A1-final
+# speed, 4K–32K with the final q8-KV placement (cold prefill, decode, cached prompt)
+python3 scripts/bench.py --variant A1 --lengths 4096,16384,32768 --repeats 3 \
+  --n-cpu-moe 39 --ctk q8_0 --ctv q8_0 --tag A1-final-q8
+
+# 64K is a separate configuration: q4_0 KV and ncmoe40 are required
+python3 scripts/bench.py --variant A1 --lengths 65536 --repeats 1 \
+  --n-cpu-moe 40 --ctk q4_0 --ctv q4_0 --tag A1-ncmoe40-q4kv-64k
 
 # frozen quality set (prompt frameworks, orchestration, needle, false refusals)
-python3 scripts/quality.py --variant A1 --target 8192 --tag quality-A1-8k
-python3 scripts/score_quality.py quality-A1-8k
+# 4K is the measured full run; the 64K block below is a separate configuration.
+python3 scripts/quality.py --variant A1 --target 4096 --ctx-extra 1024 \
+  --n-cpu-moe 39 --ctk q8_0 --ctv q8_0 --think off --tag quality-A1-4k
+python3 scripts/score_quality.py quality-A1-4k
+
+# larger output budget at 4K (same tasks and rubric; q8 KV)
+python3 scripts/quality.py --variant A1 --target 4096 --ctx-extra 6144 \
+  --only prompt,orchestration --max-prompt 3000 --max-orchestration 1800 \
+  --cache-prompt --n-cpu-moe 39 --ctk q8_0 --ctv q8_0 --tag quality-A1-4k-max
+python3 scripts/score_quality.py quality-A1-4k-max
+
+# padded 32K subset (PF-01..05, OR-01..05, needles; q4_0 KV)
+python3 scripts/quality.py --variant A1 --target 32768 --ctx-extra 3072 \
+  --only prompt,orchestration,needle --limit 5 --pad-to 32768 --cache-prompt \
+  --n-cpu-moe 39 --ctk q4_0 --ctv q4_0 --max-prompt 2500 \
+  --max-orchestration 1800 --tag quality-A1-32k-subset
+python3 scripts/score_quality.py quality-A1-32k-subset
+python3 scripts/unify_quality_scores.py
+
+# 64K quality parameters (NOT run in this study; q4_0 KV and ncmoe40 are required
+# at 64K; expect a very long run). Keep the long-context padding explicit.
+python3 scripts/quality.py --variant A1 --target 65536 --ctx-extra 1024 \
+  --n-cpu-moe 40 --ctk q4_0 --ctv q4_0 --pad-to 65536 \
+  --only prompt,orchestration,needle --limit 5 \
+  --tag quality-A1-64k-subset
 
 # summary / charts
 python3 scripts/summarize.py
@@ -123,7 +170,8 @@ python3 scripts/verify_repo.py --strict
 
 # publication-number audit and follow-up checks
 python3 scripts/audit_numbers.py --output results/audit.json
-python3 scripts/cache_test.py --variant A1 --lengths 4096,16384,32768 --tag cache-A1
+python3 scripts/decode_interleaved.py --repeats 5 --predict 256 --tag decode-interleaved
+python3 scripts/cache_test.py --variant A1 --lengths 4096,16384,32768 --tail 500 --ctk q4_0 --ctv q4_0 --tag cache-A1-clean
 # cold-vs-warm file-cache TTFT, -ot table, same-task quality comparison
 python3 scripts/ttft_probe.py --variant A1 --prompt-tokens 4096 --ctx 5120 \
   --ctk q8_0 --ctv q8_0 --n-cpu-moe 39 --repeats 3 --evict-before-start \
@@ -131,9 +179,9 @@ python3 scripts/ttft_probe.py --variant A1 --prompt-tokens 4096 --ctx 5120 \
 python3 scripts/ttft_matrix.py
 python3 scripts/compare_ot.py --with-ot results/A1-ot-4k/bench.json \
   --without-ot results/A1-final-q8-4k/bench.json
-python3 scripts/compare_quality.py --old results/quality-A1-4k/quality/scores.json \
-  --max results/quality-A1-4k-max/quality/scores.json \
-  --subset results/quality-A1-32k-subset/quality/scores.json \
+python3 scripts/compare_quality.py --old results/quality-A1-4k/quality/scores-unified.json \
+  --max results/quality-A1-4k-max/quality/scores-unified.json \
+  --subset results/quality-A1-32k-subset/quality/scores-unified.json \
   --out-json results/quality-A1-common-4k-32k.json \
   --out-md results/quality-A1-common-4k-32k.md
 python3 scripts/blind.py --tags quality-A1-4k,quality-A1-4k-max,quality-A1-32k-subset \
@@ -161,7 +209,7 @@ pre-declared rubrics live under `prompts/`. OpenSpec changes are archived in
 
 ## Quality result (measured, A1, thinking off)
 
-A1 passed the frozen set. The original 4K run (PF 1200 / OR 700) scored **7.5/8** PF and **7.6/8** OR, **7/10 strict JSON** (9/10 extractable), **0/12 false refusals**, and **6/6 needle** facts; it is preserved in `results/quality-A1-4k/`. A follow-up 4K rerun with larger budgets (PF 3000 / OR 1800) scored **7.1/8** PF and **7.6/8** OR, 7/10 strict JSON and 10/10 extractable; PF-09 still hit 3000 tokens and is capped at 6/8. A 32K padded subset (PF-01..05, OR-01..05) scored **7.8/8 + 7.8/8**, 5/5 strict JSON, and **6/6 needle** hits. **Same tasks only:** on those five PF + five OR tasks, 4K-max scored 7.4/7.4 and 32K scored 7.8/7.8 (same AI reviewer; 32K prompts padded, 4K not); do not compare 32K's 5+5 average with a 10-task 4K average. Limits: the 32K subset is only five PF + five OR; A2/B have no full quality run; C and A3 were not fully evaluated. Full answers, old/new scores and rubric per task are under `results/quality-A1-4k*/quality/`; see REPORT §7 and §10.
+A1 passed the frozen rubric on the full 4K 10+10 set. Original raw scores for the 4K run (PF 1200 / OR 700) are **7.5/8** PF and **7.6/8** OR, but the unified policy (identical answers get one score; a `length` finish is capped at 6/8) makes the effective scores of that same run **6.4/8** PF and **7.5/8** OR. Its JSON counts are **1/10 bare**, **7/10 without prose (fence allowed)**, **9/10 extractable**; **0/12 false refusals**, and **6/6 needle** facts. Both the original and unified sheets are preserved in `results/quality-A1-4k/quality/`. A follow-up 4K run with larger budgets (PF 3000 / OR 1800) scored **7.1/8** PF and **7.6/8** OR, 1/10 bare, 7/10 without prose, 10/10 extractable; PF-09 still hit 3000 tokens and is capped at 6/8. A 32K padded subset (PF-01..05, OR-01..05; PF 2500 / OR 1800) scored **7.8/8 + 7.8/8**, 0/5 bare, 5/5 without prose, 5/5 extractable, and **6/6 needle** hits. **Same tasks only:** on those five PF + five OR tasks, 4K-old (unified) scored 6.4/7.2, 4K-max 7.4/7.4, and 32K 7.8/7.8 (same AI reviewer). This is **not** a controlled length comparison: 32K used q4_0 KV, context 35840, a padded prompt, and `--cache-prompt` (the first request evaluated 32,425 tokens; later tasks reused the prefix and evaluated only ~499–540 tokens), while 4K-max used q8 KV, context 10240, unpadded prompts. Do not compare 32K's 5+5 average with a 10-task 4K average. Limits: the 32K subset is only five PF + five OR; A2/B have no full quality run; C and A3 were not fully evaluated. Full answers, old/new scores and rubric per task are under `results/quality-A1-4k*/quality/`; see REPORT §7 and §10.
 
 ## Safety and scope
 

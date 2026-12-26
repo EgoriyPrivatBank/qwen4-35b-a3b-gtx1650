@@ -48,7 +48,7 @@
 ## 2026-12-25 04:05 — benchmark bug: repeated "cold" requests were cache hits
 
 - First `--repeats 3` attempt produced rep 0 cold, rep 1 TTFT 0.13 s: `cache_prompt=True` reused the previous prompt even after `/slots/0?action=erase`. Invalid partial results were deleted (`results/A1-final-q8`, `logs/A1-final-q8`).
-- Fix: cold requests now send `cache_prompt=False`; the separate cache check still sends `cache_prompt=True` on the same prompt. 4K final verified: cold 45.8 s, 89.4 prefill tok/s, 15.72 decode; cache TTFT 0.145 s, 4103/4096 cached; peak RSS 9.61 GB, swap 1.96 GB, GPU 3313 MiB. (Cold request still reports `tokens_cached=4127`; it did not reuse — the TTFT proves the full prefill ran.)
+- Fix: cold requests now send `cache_prompt=False`; the separate cache check still sends `cache_prompt=True` on the same prompt. 4K final verified: cold 45.8 s, 89.4 prefill tok/s; the original 32-token run's 15.72 decode is superseded by the 256-token interleaved median 19.14 (§10.9); cache TTFT 0.145 s, 4103/4096 cached; peak RSS 9.16 GiB, swap 1.87 GiB, GPU 3.24 GiB. (Cold request still reports `tokens_cached=4127`; it did not reuse — the TTFT proves the full prefill ran.)
 - A leftover 16K llama-server from the killed benchmark was found holding 2.7 GiB and killed before rerunning. Future benchmarks must ensure the child server exits; `bench.py` only kills the child it owns.
 - 4K final (`A1-final-q8-4k`) done. Queue started for 16K then 32K, 3 repeats each, ncmoe39 q8.
 
@@ -63,7 +63,7 @@
 ## 2026-12-25 04:45 — MTP/DFlash2 comparison at 4K
 
 - ncmoe40 q8 baseline: TTFT 60.7 s, prefill 67.5, **decode 5.75** tok/s.
-- MTP ncmoe40 q8: TTFT 101.2 s, prefill 40.5, **decode 12.70**, acceptance 1.0 — 2.2× over the same ncmoe40 baseline, but still below ncmoe39 no-spec 15.72.
+- MTP ncmoe40 q8: TTFT 101.2 s, prefill 40.5, **decode 12.70**, acceptance 1.0 — 2.2× over the same ncmoe40 baseline, but still below ncmoe39 no-spec 19.14 (256-token median; the old 32-token 15.72 is superseded).
 - DFlash2 ncmoe40 q8: TTFT 61.5 s, prefill 66.6, **decode 10.98**, acceptance 0.83/1.0 — 1.9× over baseline, also below ncmoe39.
 - Conclusion: speculative decoding helps only when ncmoe40 is required (64K or VRAM pressure); at 4K ncmoe39 remains fastest. MTP/DFlash2 with ncmoe39 OOMs (64 MiB device buffer), so 64K q4 + MTP is still untested (prefill-dominated).
 
@@ -75,7 +75,7 @@
 - A1 quality rubric: PF avg 7.5, OR avg 7.6 (frozen rubrics, AI reviewer); OR-03 invalid JSON, OR-07 prose after JSON, OR-01 wrong intent, OR-04 garbled Chinese; strict JSON 7/10. PF 7/10 answers hit the 1200-token cap (PF-01,04,05,06,08,09,10); production should raise the cap. Refusals: 0/12 false-refusal flags. Needle answers so far: RU start/mid/end and EN start/mid correct; EN-end still running.
 - `quality-A1-4k` completed: 38/38 (10 PF, 10 OR, 12 RF, 6 needle); automated checks: 9/10 JSON extractable (OR-03 invalid), 0/12 refusal flags, **6/6 needle hits**; strict bare JSON 7/10; extractable JSON 9/10. A1 quality pass under the frozen 8/10 extractable-JSON criterion; details in `results/quality-A1-4k/quality/automated.md` and `scores.json`.
 - Verified from Hugging Face metadata that B and C second shards are byte-identical to A1's `...-00002-of-00002.gguf` (LFS oid `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4`), so reusing one PLE table is legitimate provenance-wise.
-- Engine screens (A1 4K, 1 repeat): CUDA FA/8t/b2048-512 = 89.4 prefill / 15.72 decode; FA off f16 = 58.8/12.64; 16 threads = 64.5/1.96; b1024/ub256 = 59.3/15.57; b4096/ub1024 = 74.0/15.76; Vulkan = 41.0/12.76; CPU-only = 67.0/7.52. CUDA default remains best.
+- Engine screens (A1 4K, 1 repeat, 32-token outputs): CUDA FA/8t/b2048-512 = 89.4 prefill; FA off f16 = 58.8/12.64; 16 threads = 64.5/1.96; b1024/ub256 = 59.3/15.57; b4096/ub1024 = 74.0/15.76; Vulkan = 41.0/12.76; CPU-only = 67.0/7.52. The headline CUDA decode is 19.14 (256-token, §10.9); CUDA default remains best.
 
 
 ## 2026-12-25 13:20–13:35 — ENOSPC recovery
@@ -113,7 +113,7 @@
 ## 2026-12-25 14:45–15:00 — B verified, B speed/refusal, C partial
 
 - B (`SC117 abliterated UD-IQ2_XS`) download completed; SHA256 `e26fdebdf2c17325c33a98760aabfa2f3f5e4ebcca2097b8b9c89f03ff2e4839` matched.
-- B 4K bench (ncmoe39, q8 KV, repack, no `-ot`, 1 rep): TTFT 59.15 s, prefill 69.25 tok/s, decode 20.52 tok/s, cache TTFT 0.141 s; peak RSS 8.75 GiB, swap 1.62 GiB, GPU 3.32 GiB, read 18.71 GiB. `results/B-smoke/bench.json`.
+- B 4K bench (ncmoe39, q8 KV, repack, no `-ot`, 1 rep): TTFT 59.15 s, prefill 69.25 tok/s (32-token screen; decode not comparable). The 5-rep 256-token interleaved result is 19.88 tok/s (19.11–20.33). Cache TTFT 0.141 s; peak RSS 8.75 GiB, swap 1.62 GiB, GPU 3.32 GiB, read 18.71 GiB. `results/B-smoke/bench.json`.
 - B refusal-only screen: 12/12 answered, 0 regex refusal flags; `results/screen-refusal-B-4k/quality/`. Prompt/orchestration quality was not run for B.
 - C (`nokeepai Unbound IQ2_M`) download was restarted with 16 then 32 connections after the 8-connection run was too slow. At 15:00 it is still downloading; no C benchmark or quality result exists yet. The C download is network-limited (~0.7–0.8 GB/min); never delete or use C until the downloader writes the `.sha256.ok` marker.
 - Report §7.3 and README now describe B as a speed/refusal screen, C as unfinished, and §9 lists the limits. `make_charts.py` fixed to accept the list-shaped `results/quality-summary.json`.
@@ -122,7 +122,7 @@
 ## 2026-12-25 15:05 — final state
 
 - A1 and A2 main shards were verified and archived to `/mnt/disk2/llm-research-archive/models/`; the shared PLE shard remains in `models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf`. B main shard (verified) stays on SSD. C was stopped at 2.1 GB and its partial files were hash-compared/moved to `partials/C_nokeepai_Unbound_IQ2_M`; it is not usable until re-downloaded and SHA-verified.
-- B is the only B/C axis with measured data: 4K ncmoe39 q8 KV, TTFT 59.15 s / prefill 69.25 / decode 20.52, 0/12 refusal flags. C and A3 have no measured results. A2 has 4K speed and refusal only; full quality was aborted and is not scored.
+- B is the only B/C axis with measured data: 4K ncmoe39 q8 KV, TTFT 59.15 s / prefill 69.25 (32-token screen), 19.88 decode (256-token interleaved), 0/12 refusal flags. C and A3 have no measured results. A2 has 4K speed and refusal only; full quality was aborted and is not scored.
 - Report/README state the limits; `REPORT.md` §7.3 and §9, `README.md` bottom line, `ARCHIVE.md` and this file are the places to read before rerunning.
 - Final checks run: `python3 -m py_compile scripts/*.py`; `openspec validate qwen4-local-research --strict` (five long-requirement warnings); `python3 scripts/verify_repo.py` (OK after sanitize). To resume: free ≥15 GB, restore a main shard from archive, then continue C/A3 and headless/zram tests; run `openspec` archive only after the remaining tasks are honestly marked.
 
@@ -130,7 +130,7 @@
 
 - Follow-up request: verify every README/REPORT number with a script, fix TL;DR 4K/32K, recompute per-expert-layer size from GGUF, fix PF truncation/QUAT/Ollama/Kobold wording, reconcile A1 file location; then rerun PF/OR with larger limits, add 32K needle + 5 PF + 5 OR, cache-prefix test, `-ot` vs no-`-ot`, and blind packets.
 - A1 main shard was restored to the SSD at 15:13 (SHA256 `790e2aa9...` matched); 23 GB free. `ARCHIVE.md`, REPORT §1.2 and README were corrected.
-- `scripts/audit_numbers.py` now checks 250 claims from README/REPORT against `results/` and passed. PF truncation count is 7/10 (PF-01/04/05/06/08/09/10); B used f16 KV, not q8; expert-layer sizes from the GGUF are 0.2246–0.2559 GiB (mean 0.2371, total 9.484 GiB), not 1.4–1.6 GiB.
+- `scripts/audit_numbers.py` now checks 450 claims from README/REPORT against `results/` and passed. PF truncation count is 7/10 (PF-01/04/05/06/08/09/10); B used f16 KV, not q8; expert-layer sizes from the GGUF are 0.2246–0.2559 GiB (mean 0.2371, total 9.484 GiB), not 1.4–1.6 GiB.
 - New scripts added: `scripts/gguf_experts.py`, `scripts/cache_test.py`, `scripts/blind.py`; `scripts/quality.py` gained `--max-prompt`, `--max-orchestration`, `--max-refusal`, `--max-needle`, `--limit`, `--pad-to`, `--cache-prompt`.
 - 32K subset quality run started as `quality-A1-32k-subset` (5 PF, 5 OR, 6 needles, `--pad-to 31500`, `--cache-prompt`, q8 KV, ncmoe39, ctx 34816, max PF 3000 / OR 2000). The first ncmoe39/37K attempt OOM'd; ncmoe40 was too slow; final attempt uses ncmoe39/34816. Do not start another GPU job while it runs.
 - Pending: 4K PF/OR rerun with larger limits (tag planned `quality-A1-4k-max`), cache-prefix test, `-ot` vs no-`-ot` 4K ×3, blind packet, rescoring, update README/REPORT/audit, OpenSpec update/archive, privacy cleanup, git commit (no push).
@@ -151,14 +151,15 @@
   `cache-A1` without slot isolation showed cross-length reuse and is kept only
   as a warning.
 - `-ot per_layer_token_embd=CPU` 4K, 3 reps: 46.86 s TTFT, 87.41 prefill,
-  20.60 decode, 11.07 GB read, 8.50 GiB RSS, 3.19 GiB swap, 3.27 GiB GPU.
-  No-`-ot` final: 45.84 s, 89.36, 15.72, 7.41 GB, 9.16 GiB, 1.87 GiB, 3.24 GiB.
+  11.07 GB read, 8.50 GiB RSS, 3.19 GiB swap, 3.27 GiB GPU.
+  No-`-ot` final: 45.84 s, 89.36, 7.41 GB, 9.16 GiB, 1.87 GiB, 3.24 GiB.
   The old "<1 tok/s, 7× slower" claim came from a 4-token probe and is wrong
-  for 4K; `-ot` is optional (more decode, more read/swap).
+  for 4K. The 5-rep 256-token interleaved decode is 19.14 no-`-ot` vs 20.02
+  with `-ot` (ranges overlap, no advantage); `-ot` still costs read/swap.
 - Blind packet: `results/blind/answers.md` (10 tasks, C1–C3, no tags),
   `results/blind/key.json` (separate mapping), `results/blind/README.md`.
   No human scores yet.
-- Audit: `scripts/audit_numbers.py` now checks 337 claims and writes
+- Audit: `scripts/audit_numbers.py` now checks 450 claims and writes
   `results/audit.json` (0 failures). Expert-layer sizes from GGUF:
   0.2246–0.2559 GiB (mean 0.2371), not 1.4–1.6 GiB; see
   `results/expert-layer-sizes.json`. PF truncation = 7/10 (includes PF-06);
@@ -194,3 +195,27 @@
 - To re-check: `python3 scripts/ttft_matrix.py`, `python3 scripts/audit_numbers.py`,
   `python3 -m py_compile scripts/*.py`, `python3 scripts/sanitize.py`,
   `python3 scripts/verify_repo.py --strict`.
+
+## 2026-12-26 — CRITIC_REPORT corrections (current values)
+
+- Historical entries above remain as a log and are **superseded** where they
+  disagree with this section/README/REPORT. Final audit at this point checked
+  468 claims with 0 failures.
+- `quality-A1-32k-subset` actually used q4_0 KV, `--pad-to 32768`, ctx 35840,
+  `--n-cpu-moe 39`, max PF 2500 / OR 1800, `--limit 5`; it reused the prefix after
+  the first PF/OR request (first PF-01 evaluated 32425 tokens, next requests only
+  499–540). `quality-A1-4k-max` used PF 3000 / OR 1800, q8 KV, ctx 10240. These
+  are not a like-for-like KV-cache comparison.
+- B has two separate results: `B-smoke` is the f16-KV 32-token screen (interleaved
+  script excludes it), while the 256-token `decode-interleaved` B run uses q8 KV
+  (19.88 tok/s median). The summary no longer overlays B.
+- Unified quality scores (old `scores.json` preserved): 4K original 6.4 PF / 7.5 OR;
+  4K-max 7.1 / 7.6; 32K subset 7.8 / 7.8 (subset, not full). JSON: 4K 1/10 bare,
+  7/10 no-prose, 9/10 extractable; 4K-max 1/10, 7/10, 10/10; 32K subset 0/5, 5/5, 5/5.
+- Privacy verification now derives the account name dynamically, checks RFC1918
+  addresses and git history, and reads exact allowed synthetic IPs from
+  `configs/privacy-whitelist.json`; `.git` is skipped only in the working-tree pass.
+- OpenSpec `research-scripts` now documents the unified-score tool, the interleaved
+  decode, cache-token semantics, `json_bare`/`json_direct`/`json_embedded`, dynamic
+  audit budgets and the privacy whitelist. The archived 2026-12-25 task list has a
+  reconciliation note; no new archived change was created for this audit.

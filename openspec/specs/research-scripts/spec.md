@@ -53,6 +53,9 @@ decode tok/s, пиковые RSS/VRAM/swap и чтение с диска, сох
 - Приёмка: для каждой длины есть холодный и кэшированный результат, при ошибке
   сервера сохраняется `error`; повторность и медиана попадают в JSON.
 
+Сводка `bench.py` MUST считать холодные и кэшированные токены по
+`timings.prompt_n` и `timings.cache_n`, а не по `tokens_cached`/`tokens_evaluated`.
+
 #### Scenario: Успешный замер
 - **WHEN** сервер запущен и ответил
 - **THEN** в `bench.json` есть `reps[].cold` и `reps[].cache`, пики и команда запуска
@@ -64,7 +67,7 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 
 - Вход: `--variant`, `--target`, `--only`, `--think`, `--tag`, параметры сервера.
 - Выход: `results/<tag>/quality/raw.jsonl`, `meta.json`, `server-peak.json`.
-- Пример: `python3 scripts/quality.py --variant A1 --target 8192 --only needle --tag quality-A1-8k`.
+- Пример: `python3 scripts/quality.py --variant A1 --target 4096 --only needle --tag quality-A1-4k`.
 - Приёмка: каждая строка содержит `task_id`, `kind`, `prompt`, `content`,
   параметры; ошибки сохраняются в `error`, а не теряются.
 
@@ -79,13 +82,35 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 
 - Вход: список тегов `results/<tag>/quality/raw.jsonl`.
 - Выход: `automated.json`, `automated.md`, `answers/<task>.md`, сводка.
-- Пример: `python3 scripts/score_quality.py quality-A1-8k quality-B-8k`.
+- Пример: `python3 scripts/score_quality.py quality-A1-4k quality-A1-32k-subset`.
 - Приёмка: баллы оркестрации воспроизводимы; `needle_hit` чувствителен к
   регистру только в смысле вхождения; сырые ответы доступны для перепроверки.
 
+Автоматика MUST различать `json_bare` (чистый JSON без fence и прозы),
+`json_direct` (JSON без прозы, fence разрешён) и `json_embedded` (JSON найден
+внутри текста).
+
 #### Scenario: Пропуск JSON
 - **WHEN** ответ содержит Markdown-обёртку или пояснение
-- **THEN** это видно по `json_direct`/`json_embedded` и не скрывается
+- **THEN** это видно по `json_bare`/`json_direct`/`json_embedded` и не скрывается
+
+### Requirement: `scripts/quality_summary.py`
+Скрипт MUST собирать `results/quality-summary.json` и `.md` из сырых прогонов,
+используя в приоритете `scores-unified.json` (если он есть), затем `scores.json`,
+затем автоматические проверки. Он MUST печатать средние/минимумы PF и OR,
+раздельные счётчики `json_bare`/`json_direct`/`json_embedded`, отказы, needle и
+признак прохождения по рубрике: PF средний ≥ 6 и минимум ≥ 4; OR средний ≥ 6,
+минимум критических OR ≥ 6 и JSON без прозы ≥ 8/10 для полного набора.
+
+- Вход: один или несколько тегов качества.
+- Выход: `results/quality-summary.json`, `results/quality-summary.md`.
+- Пример: `python3 scripts/quality_summary.py quality-A1-4k quality-A1-4k-max quality-A1-32k-subset`.
+- Приёмка: неполный набор (например, 5+5 задач) получает `pass: null` и
+  `full: false`; старые `scores.json` не переписываются.
+
+#### Scenario: Подмножество задач
+- **WHEN** в OR меньше 10 задач
+- **THEN** скрипт не выдаёт общий pass за полный набор и помечает `full: false`
 
 ### Requirement: `scripts/screen.py`
 Скрипт MUST запускать быстрый отсев по списку конфигураций из JSON, сохранять по
@@ -119,11 +144,21 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 `results/summary.md`, пропуская неуспешные запуски и не выдавая один прогон за
 медиану финальных измерений.
 
-- Вход: каталог `results/`.
+- Вход: каталог `results/` и необязательный `results/decode-interleaved/decode.json`.
 - Выход: `results/index.json`, `results/summary.md`, stdout-таблица.
 - Пример: `python3 scripts/summarize.py`.
-- Приёмка: числа таблицы совпадают с `bench.json`; строки с `error` не ломают
-  форматирование.
+- Приёмка: числа таблицы совпадают с `bench.json`; для тегов `A1-final-q8-4k`,
+  `A1-ot-4k` decode берётся из 256-токенного interleaved-замера; `B-smoke`
+  остаётся отдельной строкой f16-screen и не перезаписывается; строки с `error`
+  не ломают форматирование.
+
+#### Scenario: 256-токенный decode
+- **WHEN** `results/decode-interleaved/decode.json` содержит `A1-no-ot` или `A1-ot`
+- **THEN** соответствующие строки таблицы используют его `decode_median`, а не старый 32-токенный bench
+
+#### Scenario: B с разными KV
+- **WHEN** в `results/` есть `B-smoke` (f16 KV) и `decode-interleaved` (q8 KV)
+- **THEN** `summarize.py` не смешивает их в одной строке
 
 #### Scenario: Неуспешный запуск
 - **WHEN** в `bench.json` нет холодного TTFT
@@ -149,10 +184,19 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 имени пользователя, IP и токенов. `sanitize.py` MUST заменять домашний путь и имя
 учётной записи в текстовых файлах, не трогая модели, движки и upstream.
 
+`verify_repo.py` MUST брать имя пользователя из `getpass.getuser()`, проверять
+RFC1918-адреса регулярным выражением и историю `git log --all -p`. Явно
+разрешённые синтетические адреса MUST задаваться в `configs/privacy-whitelist.json`
+вместе с причиной; `--no-history` отключает только проверку истории.
+
 - Вход: репозиторий; для sanitize — `--check` и `--apply` (необязательно).
 - Выход: код 0/1 и список ошибок.
 - Приёмка: после `sanitize.py` и записи README/REPORT `verify_repo.py --strict`
   проходит; веса и `.git` не сканируются как текст.
+
+#### Scenario: Синтетический адрес в промптах
+- **WHEN** в замороженном наборе есть RFC1918-адрес из белого списка
+- **THEN** проверка проходит с причиной из `configs/privacy-whitelist.json`
 
 #### Scenario: Утечка домашнего пути
 - **WHEN** в JSON результата остался абсолютный домашний путь
@@ -183,6 +227,10 @@ needle-промпты с заданной позицией; `prompts/` MUST со
 - Пример: `python3 scripts/audit_numbers.py --output results/audit.json`.
 - Приёмка: при актуальных данных `failed: 0`; устаревшее число в таблице даёт
   конкретную ошибку с названием файла и строки.
+
+Аудит MUST читать бюджеты генерации из `results/quality-*/quality/meta.json`
+(`argv`), а не из захардкоженных значений, и сверять unified-оценки и новые
+JSON-метрики.
 
 #### Scenario: Устаревшее число в TL;DR
 - **WHEN** README/REPORT содержит значение, не совпадающее с `results/index.json`
@@ -288,10 +336,43 @@ swap; сервер MUST слушать только `127.0.0.1`. Для холо
 сохраняя по каждой задаче балл, причину обрезки и JSON-статус, и записывать
 `results/quality-A1-common-4k-32k.json` и `.md`.
 
-- Вход: пути к `scores.json` (4K-old, 4K-max, 32K-subset).
+- Вход: пути к `scores-unified.json` (4K-old, 4K-max, 32K-subset); fallback —
+  `scores.json`.
 - Выход: `results/quality-A1-common-4k-32k.json`, `.md`.
-- Пример: `python3 scripts/compare_quality.py --old results/quality-A1-4k/quality/scores.json --max results/quality-A1-4k-max/quality/scores.json --subset results/quality-A1-32k-subset/quality/scores.json`.
+- Пример: `python3 scripts/compare_quality.py --old results/quality-A1-4k/quality/scores-unified.json --max results/quality-A1-4k-max/quality/scores-unified.json --subset results/quality-A1-32k-subset/quality/scores-unified.json`.
 - Приёмка: таблица содержит только PF-01..05 и OR-01..05; средние считаются по этим десяти.
+
+### Requirement: `scripts/decode_interleaved.py`
+Скрипт MUST чередовать измерения A1 без `-ot`, A1 с `-ot` и B в одной сессии,
+запуская свежий сервер перед каждым замером, с одинаковыми KV/размещением и не
+менее чем `--predict` выходными токенами (по умолчанию 256). Он MUST сохранять
+медиану и размах decode/TTFT и не смешивать f16- и q8-KV прогоны.
+
+- Вход: `--repeats`, `--predict`, `--tag`, общие серверные флаги.
+- Выход: `results/<tag>/decode.json`, `logs/<tag>/run.log`.
+- Пример: `python3 scripts/decode_interleaved.py --repeats 5 --predict 256 --tag decode-interleaved`.
+- Приёмка: пять повторов каждого варианта, все ответы достигают `--predict`;
+  порядок A1 → A1-ot → B повторяется, вывод содержит медиану и min/max.
+
+#### Scenario: Разница в пределах разброса
+- **WHEN** диапазоны decode у A1 и A1-ot пересекаются
+- **THEN** отчёт не утверждает преимущество `-ot`
+
+### Requirement: `scripts/unify_quality_scores.py`
+Скрипт MUST сохранять старые `scores.json` и создавать
+`scores-unified.json` с единой шкалой: если ответ обрезан по длине, итог
+ограничивается 6/8; если ответы побайтно совпадают, применяется меньшая из
+двух выставленных оценок; старые оценки MUST оставаться доступными.
+
+- Вход: файлы `scores.json`/`automated.json` выбранных тегов.
+- Выход: `results/<tag>/quality/scores-unified.json`.
+- Пример: `python3 scripts/unify_quality_scores.py quality-A1-4k quality-A1-4k-max`.
+- Приёмка: для парных ответов единая оценка симметрична; причины изменений
+  перечислены в JSON.
+
+#### Scenario: Одинаковый ответ, разные баллы
+- **WHEN** два прогона дали идентичный ответ, а ревьюеры поставили 8 и 7
+- **THEN** unified-оценка становится 7, а старые баллы остаются в `scores.json`
 
 #### Scenario: Неполный набор
 - **WHEN** один из прогонов не содержит задачу

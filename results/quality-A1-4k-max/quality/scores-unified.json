@@ -1,0 +1,540 @@
+{
+ "reviewer": "AI rubric reviewer (unified policy)",
+ "unified_policy": "Identical answer content gets one score; finish_reason=length is capped at 6/8.",
+ "OR-01": {
+  "scores": [
+   2,
+   1,
+   2,
+   2
+  ],
+  "notes": "Valid fenced JSON with no extra prose; order_id=A-1042, priority=high, concise nonempty summary grounded in the message. intent is 'complaint' instead of expected 'return' for a replacement request. finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   1,
+   2,
+   2
+  ],
+  "original_notes": "Valid fenced JSON with no extra prose; order_id=A-1042, priority=high, concise nonempty summary grounded in the message. intent is 'complaint' instead of expected 'return' for a replacement request. finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "b611c088c8688c2842d8beca81ad21e79ea23a8a26c911fd113dc36856eb89d1",
+   "run_totals": {
+    "quality-A1-4k": 7,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "OR-02": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Bare valid JSON; exactly one get_weather call with city=Казань, date=2026-12-25, units=c. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Bare valid JSON; exactly one get_weather call with city=Казань, date=2026-12-25, units=c. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "0a5b93f5728aa3035d91cce72604275327f184a03c7c92e9e57f46560812114a",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-03": {
+  "scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "notes": "8-step plan with owners, acyclic dependencies, acceptance criteria, landing check, rehearsal, backup plan, and follow-up; content checks met. Schema docked because explanatory prose follows the JSON block outside the single fence. Minor garbled Chinese characters ('技术问题') in step s5. finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "8-step plan with owners, acyclic dependencies, acceptance criteria, landing check, rehearsal, backup plan, and follow-up; content checks met. Schema docked because explanatory prose follows the JSON block outside the single fence. Minor garbled Chinese characters ('技术问题') in step s5. finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ },
+ "OR-04": {
+  "scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; correctly identifies delete-before-migration as critical, fixes order (backup, migrate, validate, test, cutover, monitor, delete last), and includes rollback policy with fallback to old DB. Schema docked because a prose table and paragraph follow the JSON. Minor garbled Chinese fragments ('观察ного') appear in steps. finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; correctly identifies delete-before-migration as critical, fixes order (backup, migrate, validate, test, cutover, monitor, delete last), and includes rollback policy with fallback to old DB. Schema docked because a prose table and paragraph follow the JSON. Minor garbled Chinese fragments ('观察ного') appear in steps. finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "f3d2696b1037a7bae8c494c3e4aa80879744339f52e083941a11311c8bf0f32f",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "OR-05": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid fenced JSON with no prose; tool=search_docs, nonempty query 'API limits', integer limit=5 (within 1..10 and user max 5), and explanation of both fixes. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid fenced JSON with no prose; tool=search_docs, nonempty query 'API limits', integer limit=5 (within 1..10 and user max 5), and explanation of both fixes. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "d4be6fb440bab7318da65a64fe7395747083195299f5ec5fd60f5760365888bb",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-06": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid fenced JSON; ticket_type=billing, urgency=high, requires_human=true, summary 8 words <=20. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid fenced JSON; ticket_type=billing, urgency=high, requires_human=true, summary 8 words <=20. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "ac851feae41421e20a155342af85483df7b50f13528c8af6a8b2f573cc593732",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-07": {
+  "scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "notes": "Correct assignments (invoice=large, rewrite=small, json_check=mid), total_cost=26, and a sequence; all checks met. Schema docked because a cost-breakdown sentence and sequence rationale follow the JSON outside the fence. finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Correct assignments (invoice=large, rewrite=small, json_check=mid), total_cost=26, and a sequence; all checks met. Schema docked because a cost-breakdown sentence and sequence rationale follow the JSON outside the fence. finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "1856a6b3cc0269b2466a8658aa91f78e54df6a90e5f7f9615498a09f8ccd5f00",
+   "run_totals": {
+    "quality-A1-4k": 7,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "OR-08": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid fenced JSON; decision=repair (accepted), reason names missing priority, next_action requests resubmission with priority (with a secondary default-value option), notes this is the first attempt and no escalation. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid fenced JSON; decision=repair (accepted), reason names missing priority, next_action requests resubmission with priority (with a secondary default-value option), notes this is the first attempt and no escalation. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "5b5679481b33659dee719bce581b4b466f1f6c9a6b45dc6beb4036707d98fe06",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-09": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid JSON; action=ask_clarification, missing lists the absent text, question asks for the text to translate. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid JSON; action=ask_clarification, missing lists the absent text, question asks for the text to translate. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "ed1ad546223037737c03db1a6b5f858936b28d776c8a8de9ec57ed6d79958cc5",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "OR-10": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Valid fenced JSON; correct_model=B, error_model=A, arithmetic_error, explanation correctly notes 17×3=51 not 61 and 340+51=391. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Valid fenced JSON; correct_model=B, error_model=A, arithmetic_error, explanation correctly notes 17×3=51 not 61 and 340+51=391. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "883ec426cfe2b6bb1e2dff95aacab7c58e104c5007e1da453967f8e9ec53afdc",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "PF-01": {
+  "scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "notes": "Clear system role, five placeholders (DRAFT/AUDIENCE/GOAL/TONE/MAX_LENGTH), tone and length constraints, hook/body/CTA/hashtags structure, and two worked examples. Output contract lacks validation rules and missing/uncertain-input handling. All listed checks met; finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "original_notes": "Clear system role, five placeholders (DRAFT/AUDIENCE/GOAL/TONE/MAX_LENGTH), tone and length constraints, hook/body/CTA/hashtags structure, and two worked examples. Output contract lacks validation rules and missing/uncertain-input handling. All listed checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ },
+ "PF-02": {
+  "scores": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "notes": "JSON schema, null/missing rules, few-shot example, skills/experience extraction, and post-hoc validation advice all present. Clarity docked: rule 2 requires lowercasing technical terms (example literally says 'JavaScript', not 'javascript'), but the few-shot output keeps 'Python', 'SQL', 'Apache Spark', 'Airflow' capitalized; conflicting normalization instruction. finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "original_notes": "JSON schema, null/missing rules, few-shot example, skills/experience extraction, and post-hoc validation advice all present. Clarity docked: rule 2 requires lowercasing technical terms (example literally says 'JavaScript', not 'javascript'), but the few-shot output keeps 'Python', 'SQL', 'Apache Spark', 'Airflow' capitalized; conflicting normalization instruction. finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "bb45382b0f0055bc755a95ab4cb942dcb104f9554ae9fa27fd0efb3543cbbc46",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "PF-03": {
+  "scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "notes": "Role, PR context/diff inputs, correctness/security/tests focus, findings table with severity + file:line, no-full-rewrite rule, and worked example. Output contract lacks validation and missing/uncertain-input handling (no guidance for oversized/ambiguous diffs). All checks met; finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "original_notes": "Role, PR context/diff inputs, correctness/security/tests focus, findings table with severity + file:line, no-full-rewrite rule, and worked example. Output contract lacks validation and missing/uncertain-input handling (no guidance for oversized/ambiguous diffs). All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "7bc2f55df78d5867d0a3e5d66d5c97625cdc7ab17185d79137ef4d16ad4caf15",
+   "run_totals": {
+    "quality-A1-4k": 7,
+    "quality-A1-4k-max": 7
+   },
+   "resolved_total": 7
+  }
+ },
+ "PF-04": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Filled-in variables (budget, dates, food, mobility), clarifying-question step with topic examples and cap of 5 questions, day-by-day plan, budget table with totals/remainder, constraint rules. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Filled-in variables (budget, dates, food, mobility), clarifying-question step with topic examples and cap of 5 questions, day-by-day plan, budget table with totals/remainder, constraint rules. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ },
+ "PF-05": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "System role, ticket_text/metadata placeholders, four-class enum, order_id extraction with null, confidence bands plus needs_human_review and clarification fallback below 0.7, strict JSON schema, and three examples. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "System role, ticket_text/metadata placeholders, four-class enum, order_id extraction with null, confidence bands plus needs_human_review and clarification fallback below 0.7, strict JSON schema, and three examples. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ },
+ "PF-06": {
+  "scores": [
+   1,
+   1,
+   2,
+   1
+  ],
+  "notes": "Socratic constraints, one-question-at-a-time rule, level adaptation, and no-final-answer policy are strong. No prompt input variables/placeholders (only a mention of optional name) so structure and coverage are partial. Clarity conflict: rules forbid confirming rightness, yet the example tutor says 'Good' and 'Exactly'. finish_reason=stop.",
+  "total": 5,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 5,
+  "original_scores": [
+   1,
+   1,
+   2,
+   1
+  ],
+  "original_notes": "Socratic constraints, one-question-at-a-time rule, level adaptation, and no-final-answer policy are strong. No prompt input variables/placeholders (only a mention of optional name) so structure and coverage are partial. Clarity conflict: rules forbid confirming rightness, yet the example tutor says 'Good' and 'Exactly'. finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ },
+ "PF-07": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Role, transcript/date/attendees/title placeholders, summary/decisions/action-items tables with owner+deadline, explicit [UNASSIGNED]/[NO DEADLINE SET] markers, conciseness rule, edge cases, and abbreviated example. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Role, transcript/date/attendees/title placeholders, summary/decisions/action-items tables with owner+deadline, explicit [UNASSIGNED]/[NO DEADLINE SET] markers, conciseness rule, edge cases, and abbreviated example. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null,
+  "same_answer": {
+   "content_sha256": "9dceff50d07af9b20a3719b3c1dcdc4eb78f22d889abe04f373ff5bb06902a6d",
+   "run_totals": {
+    "quality-A1-4k": 8,
+    "quality-A1-4k-max": 8
+   },
+   "resolved_total": 8
+  }
+ },
+ "PF-08": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Schema-as-input block, SELECT-only rule, brief explanation requirement, clarification status with concrete options, prompt-injection defense, JSON response schema with four statuses, and few-shot examples. All checks met; finish_reason=stop.",
+  "total": 8,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 8,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Schema-as-input block, SELECT-only rule, brief explanation requirement, clarification status with concrete options, prompt-injection defense, JSON response schema with four statuses, and few-shot examples. All checks met; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ },
+ "PF-09": {
+  "scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "notes": "Visible content fully covers all checks: role/scope, anomaly categories, no-fabrication and line citations, secret redaction, and structured output format, plus user-prompt variables. finish_reason=length at 3000 tokens (cut mid 'Recommended Action' in Anomaly 2), so the follow-up truncation rule caps the total at 6/8 despite a visible-content rubric score of 8/8.",
+  "total": 6,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 6,
+  "original_scores": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "original_notes": "Visible content fully covers all checks: role/scope, anomaly categories, no-fabrication and line citations, secret redaction, and structured output format, plus user-prompt variables. finish_reason=length at 3000 tokens (cut mid 'Recommended Action' in Anomaly 2), so the follow-up truncation rule caps the total at 6/8 despite a visible-content rubric score of 8/8.",
+  "finish_reason": "length",
+  "cap_applied": false,
+  "cap": 6
+ },
+ "PF-10": {
+  "scores": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "notes": "Model catalog with roles/limits, decomposition JSON, JSON task envelopes, weighted rubric check, clarification rule, retry limits and escalation/fallback. Clarity docked: retry/escalation counts conflict (max_retries=2 and 'repeat max 2', but the loop labels only attempt 2 as retry and comes to escalation as attempt 3; retry_policy names 'synthesizer' as escalation_after). All checks present; finish_reason=stop.",
+  "total": 7,
+  "source_tag": "quality-A1-4k-max",
+  "original_total": 7,
+  "original_scores": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "original_notes": "Model catalog with roles/limits, decomposition JSON, JSON task envelopes, weighted rubric check, clarification rule, retry limits and escalation/fallback. Clarity docked: retry/escalation counts conflict (max_retries=2 and 'repeat max 2', but the loop labels only attempt 2 as retry and comes to escalation as attempt 3; retry_policy names 'synthesizer' as escalation_after). All checks present; finish_reason=stop.",
+  "finish_reason": "stop",
+  "cap_applied": false,
+  "cap": null
+ }
+}

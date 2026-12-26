@@ -319,18 +319,18 @@
     "cold_decode_per_s_median": null,
     "cold_wall_s_median": 6.922340866000013,
     "cold_prompt_tokens_median": null,
-    "cold_cached_tokens_median": null,
     "cold_read_bytes_median": 326393856,
     "cache_ttft_s_median": null,
     "cache_prompt_tokens_median": null,
-    "cache_cached_tokens_median": null,
     "cache_decode_per_s_median": null,
     "peak_rss_kb": 5451260,
     "peak_hwm_kb": 5451260,
     "peak_gpu_used_mib": 3705,
     "peak_mem_available_min_kb": 11889856,
     "peak_swap_used_kb": 1615228,
-    "peak_read_bytes": 2791145472
+    "peak_read_bytes": 2791145472,
+    "cold_reused_tokens_median": null,
+    "cache_reused_tokens_median": null
    }
   }
  ]

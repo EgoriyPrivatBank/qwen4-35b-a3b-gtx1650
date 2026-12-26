@@ -52,7 +52,7 @@ def summarize(path: str) -> dict:
         "cache": {
             "ttft_s": med([r["cache"]["ttft_s"] for r in reps]),
             "ttft_range": rng([r["cache"]["ttft_s"] for r in reps]),
-            "cached_tokens": med([r["cache"].get("tokens_cached") for r in reps]),
+            "reused_tokens": med([r["cache"]["timings"].get("cache_n") for r in reps]),
             "prompt_n": med([r["cache"]["timings"].get("prompt_n") for r in reps]),
             "read_bytes": med([r["cache"].get("read_bytes_delta") for r in reps]),
             "read_range": rng([r["cache"].get("read_bytes_delta") for r in reps]),
@@ -71,10 +71,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--with-ot", required=True)
     ap.add_argument("--without-ot", required=True)
+    ap.add_argument("--decode-interleaved", default="results/decode-interleaved/decode.json",
+                    help="use the 256-token interleaved medians for the decode column")
     ap.add_argument("--out-json", default="results/ot-4k-comparison.json")
     ap.add_argument("--out-md", default="results/ot-4k-comparison.md")
     a = ap.parse_args()
     data = {"with_ot": summarize(a.with_ot), "without_ot": summarize(a.without_ot)}
+    decode_path = ROOT / a.decode_interleaved if not Path(a.decode_interleaved).is_absolute() else Path(a.decode_interleaved)
+    if decode_path.exists():
+        dec = json.loads(decode_path.read_text())
+        summary = dec["summary"]
+        for key, label in (("without_ot", "A1-no-ot"), ("with_ot", "A1-ot")):
+            data[key]["cold"]["decode_tok_s"] = summary[label]["decode_median"]
+            data[key]["cold"]["decode_range"] = summary[label]["decode_range"]
+            data[key]["decode_reps"] = summary[label]["n"]
+            data[key]["decode_predicted_n"] = summary[label]["predicted_n"]
+        data["decode_source"] = str(decode_path.relative_to(ROOT)) if decode_path.is_relative_to(ROOT) else str(decode_path)
     out = ROOT / a.out_json if not Path(a.out_json).is_absolute() else Path(a.out_json)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1))
     rows = [
@@ -85,7 +97,7 @@ def main() -> int:
         ("Peak swap GiB", f"{data['without_ot']['peak']['swap_used_kb']/2**20:.2f}", f"{data['with_ot']['peak']['swap_used_kb']/2**20:.2f}"),
         ("Peak RSS GiB", f"{data['without_ot']['peak']['rss_kb']/2**20:.2f}", f"{data['with_ot']['peak']['rss_kb']/2**20:.2f}"),
         ("Cached-turn TTFT s, median", f"{data['without_ot']['cache']['ttft_s']:.3f}", f"{data['with_ot']['cache']['ttft_s']:.3f}"),
-        ("Cached tokens, median", f"{data['without_ot']['cache']['cached_tokens']:.0f}", f"{data['with_ot']['cache']['cached_tokens']:.0f}"),
+        ("Reused/cached tokens, median (timings.cache_n)", f"{data['without_ot']['cache']['reused_tokens']:.0f}", f"{data['with_ot']['cache']['reused_tokens']:.0f}"),
         ("Cached turn re-evaluated tokens, median", f"{data['without_ot']['cache']['prompt_n']:.0f}", f"{data['with_ot']['cache']['prompt_n']:.0f}"),
         ("Cached turn disk read KB, median", f"{data['without_ot']['cache']['read_bytes']/1024:.1f}", f"{data['with_ot']['cache']['read_bytes']/1024:.1f}"),
     ]

@@ -1,5 +1,12 @@
 # Tasks
 
+> **Reconciliation note (2026-12-26).** Boxes below were reconciled against the
+> final artifacts after the publication audit. The original archive over-marked
+> several tasks; text is left in the original language and the notes explain
+> partial states. See `README.md` and `REPORT.md` §9 for the measured scope and
+> limits. The archived change is historical, not a claim that every original
+> task was completed.
+
 ## 1. Каркас репозитория и журнал
 
 - [x] 1.1 Зафиксировать диагностику системы в `results/diagnostics.json` и `NOTES.md`; проверить, что версии ОС, ядра, CPU, RAM, GPU, драйвера, Vulkan и дисков присутствуют
@@ -10,7 +17,9 @@
 
 - [x] 2.1 Скачать и распаковать сборку llama.cpp (CUDA, Vulkan, CPU), проверить `--version` и наличие Qwen4-флагов в `--help`; сохранить вывод в `results/engines/`
 - [ ] 2.2 Собрать ik_llama.cpp (сначала CPU, затем CUDA при наличии локального toolkit); проверить `--version` и Qwen4-флаги; зафиксировать коммит и результат сборки
-- [x] 2.3 Проверить Ollama и KoboldCpp как обёртки на локальном GGUF; сохранить версии, команды и статус совместимости
+  - Note: CPU build completed and measured; CUDA build stopped at ~204/605 objects and was not measured.
+- [ ] 2.3 Проверить Ollama и KoboldCpp как обёртки на локальном GGUF; сохранить версии, команды и статус совместимости
+  - Note: source-compatibility review only; neither wrapper was installed or run on the local GGUF. KoboldCpp is source-compatible, Ollama is rejected for hidden controls.
 - [x] 2.4 Оформить `configs/engines.json` и OpenSpec-каталог: каждый движок, включая отсеянные, с версией, требованиями, установкой, флагами, статусом и причиной
 
 ## 3. Модели и провенанс
@@ -37,7 +46,8 @@
 ## 6. Быстрый отсев и движки
 
 - [ ] 6.1 Запустить A1 на llama.cpp CUDA, Vulkan и CPU (4K/16K/32K), замерить TTFT, tok/s, пики RAM/VRAM; сохранить результаты и время загрузки
-- [x] 6.2 Перебрать `--n-cpu-moe`, `--cpu-moe`, `-ngl`, `--no-repack`, KV f16/q8_0/iq4_nl, `-fa`, потоки и batch/ubatch; зафиксировать лучшие 3–5 конфигураций
+- [ ] 6.2 Перебрать `--n-cpu-moe`, `--cpu-moe`, `-ngl`, `--no-repack`, KV f16/q8_0/iq4_nl, `-fa`, потоки и batch/ubatch; зафиксировать лучшие 3–5 конфигураций
+  - Note: ncmoe/no-repack/KV/FA/threads/batch were screened; `--cpu-moe`, `-ngl` sweeps and `iq4_nl` were not all covered.
 - [ ] 6.3 Проверить ik_llama.cpp, Ollama и KoboldCpp на A1; зафиксировать, какие из них пригодны для полного теста, а какие отсеяны
 - [x] 6.4 Проверить MTP и DFlash2 на A1; сравнить с базовой конфигурацией и зафиксировать прирост или причину отказа
 - [ ] 6.5 Сравнить A1, A2, B, C, A3 на быстром наборе (скорость и короткий QA); выбрать финалистов для полного теста
@@ -46,7 +56,8 @@
 
 - [ ] 7.1 Замерить TTFT, prompt/generation tok/s и повтор с кэшем на 4K, 16K, 32K, 64K и 128K для финалистов; три прогона, медиана
 - [x] 7.2 Замерить пики RSS/VRAM, swap и чтение с диска для каждой контекстной конфигурации; сохранить временные ряды или максимумы
-- [x] 7.3 Прогнать полный набор качества (20 задач + needle + ложные отказы) для финалистов на лучшей конфигурации; сохранить ответы и баллы
+- [ ] 7.3 Прогнать полный набор качества (20 задач + needle + ложные отказы) для финалистов на лучшей конфигурации; сохранить ответы и баллы
+  - Note: only A1 got the full 4K 20-task run; the 32K check is a 5 PF + 5 OR + 6 needle subset; A2/B/C/A3 have no full quality run.
 - [ ] 7.4 Сравнить поведение без графической сессии и с разными zram/swap по согласованным командам; зафиксировать, что именно измерено, а что ограничено доступом
 
 ## 8. Анализ и публикационный пакет
@@ -55,6 +66,7 @@
 - [x] 8.2 Написать `README.md` (выводы, быстрый старт) и `REPORT.md` (методика, таблицы, графики, отсеянные варианты, ограничения, рекомендации для ролей и запасные варианты)
 - [x] 8.3 Проверить лицензии, источники, SHA256 и разделение «измерено/из источника» в таблицах; проверить, что версии и коммиты всех движков указаны
 - [x] 8.4 Проверить отсутствие имени пользователя, домашних путей, IP и токенов; проверить `.gitignore`, `LICENSE`, отсутствие весов и что push не выполнялся
+  - Note: the original verifier missed literal username/private IPs. Rechecked with the corrected verifier on 2026-12-26; synthetic example IPs are whitelisted with reasons in `configs/privacy-whitelist.json`.
 
 ## 9. Интеграционная проверка
 

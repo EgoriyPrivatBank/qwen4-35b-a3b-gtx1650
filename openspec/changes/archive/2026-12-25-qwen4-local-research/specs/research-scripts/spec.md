@@ -64,7 +64,7 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 
 - Вход: `--variant`, `--target`, `--only`, `--think`, `--tag`, параметры сервера.
 - Выход: `results/<tag>/quality/raw.jsonl`, `meta.json`, `server-peak.json`.
-- Пример: `python3 scripts/quality.py --variant A1 --target 8192 --only needle --tag quality-A1-8k`.
+- Пример: `python3 scripts/quality.py --variant A1 --target 4096 --only needle --tag quality-A1-4k`.
 - Приёмка: каждая строка содержит `task_id`, `kind`, `prompt`, `content`,
   параметры; ошибки сохраняются в `error`, а не теряются.
 
@@ -79,7 +79,7 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 
 - Вход: список тегов `results/<tag>/quality/raw.jsonl`.
 - Выход: `automated.json`, `automated.md`, `answers/<task>.md`, сводка.
-- Пример: `python3 scripts/score_quality.py quality-A1-8k quality-B-8k`.
+- Пример: `python3 scripts/score_quality.py quality-A1-4k quality-A1-32k-subset`.
 - Приёмка: баллы оркестрации воспроизводимы; `needle_hit` чувствителен к
   регистру только в смысле вхождения; сырые ответы доступны для перепроверки.
 

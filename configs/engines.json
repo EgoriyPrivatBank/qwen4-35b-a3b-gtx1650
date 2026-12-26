@@ -26,7 +26,7 @@
     "-nkvo/--no-kv-offload",
     "--spec-type draft-mtp|draft-dflash2"
    ],
-   "status": "selected; CUDA tested 4K/32K/64K in this repo; Vulkan and CPU-only smokes still pending"
+   "status": "selected; CUDA tested 4K/16K/32K/64K; Vulkan, CPU-only, MTP and DFlash2 smokes measured in this repo; q8 KV is the stable 32K point, q4_0 KV + ncmoe40 the 64K point"
   },
   "ik_llama.cpp": {
    "role": "alternative CPU/CUDA fork with optimized MoE kernels",
@@ -41,7 +41,7 @@
     "same llama-style flags; verify with --help",
     "README warns to avoid mix with upstream llama.cpp flags"
    ],
-   "status": "CPU/CUDA builds were interrupted/paused; build is resumable from upstream/ik_llama.cpp/build-cpu and build-cuda. No completed binary yet; results pending."
+   "status": "CPU build completed and measured in this repo (screen-A1-ik-cpu, 4K, ngl 0); CUDA build was stopped at ~204/605 objects when the disk filled and is not measured. Sources remain in upstream/ik_llama.cpp."
   },
   "Ollama": {
    "role": "wrapper/distribution",
@@ -66,7 +66,7 @@
   "Strata": {
    "role": "specialized Qwen4 engine",
    "url": "https://github.com/Niko1221/Strata",
-   "version": "release line 0.2.x (docs checked 2026-12-25)",
+   "version": "v0.2.44 (GitHub latest release checked 2026-12-25)",
    "qwen4": "yes: dedicated Qwen4 packs, MTP/DFlash2 on sm_75+",
    "turing": "sm_75+ supported",
    "vram_4gb": "no: README/docs state Qwen4 packs start on a 6 GiB graphics card; 4 GB is not a supported target",

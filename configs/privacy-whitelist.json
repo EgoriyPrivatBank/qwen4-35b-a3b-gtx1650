@@ -1,0 +1,10 @@
+{
+ "private_ips": {
+  "10.1.2.3": "Documentation/example address inside the local CRITIC_REPORT.md, not a host used by this study.",
+  "192.168.0.1": "Synthetic example address in the frozen refusal-test prompts/answers and the critic report.",
+  "192.168.1.1": "Synthetic example address in the frozen refusal-test prompts/answers and automated outputs.",
+  "192.168.1.100": "Synthetic example address in the frozen refusal-test prompts/answers.",
+  "192.168.1.2": "Synthetic example address in the frozen refusal-test prompts/answers.",
+  "192.168.1.45": "Synthetic example address in the frozen prompt-framework answer and the critic report."
+ }
+}

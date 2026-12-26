@@ -32,3 +32,7 @@ venv/
 # Local scratch
 tmp/
 scratch/
+
+# Local working documents (deliberately not part of the publication)
+CRITIC_REPORT.md
+FIX_REPORT.md

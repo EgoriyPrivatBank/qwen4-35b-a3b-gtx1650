@@ -3,7 +3,7 @@
 A reproducible study of running Qwen4-35B-A3B locally for (1) prompt and
 prompt-framework authoring and (2) an optional tool-calling orchestrator.
 
-**Date of measurements:** 2026-12-24/25 (Europe/Bucharest). **Status:** measurements
+**Date of measurements:** 2026-12-24–26. **Status:** measurements
 were taken on the machine described below; source-only claims are marked **[S]**.
 Everything marked **[M]** is measured in this repository.
 
@@ -12,7 +12,7 @@ Everything marked **[M]** is measured in this repository.
 - **Working configuration (measured):** llama.cpp b13708 CUDA, model `A1`
   (Unsloth `UD-IQ2_XS`, 22.8 GiB), `--n-cpu-moe 39`, repack enabled, `q8_0` KV
   cache, 4K context, no `-ot` override, `-fa on`, 8 threads, `-b 2048 -ub 512`.
-  Decode **15.7 tok/s**, prefill **89.4 tok/s**, cold TTFT **45.8 s** at 4K
+  Decode **19.1 tok/s** (256-token interleaved; §10.9), prefill **89.4 tok/s**, cold TTFT **45.8 s** at 4K
   with a warm OS file cache (fully cold 4K: **73–87 s**; §10.8).
   The same configuration at 32K used `--n-cpu-moe 39` and `q8_0` KV: decode
   **15.1 tok/s**, prefill **81.7 tok/s**, cold TTFT **401.0 s** with a warm
@@ -28,17 +28,19 @@ Everything marked **[M]** is measured in this repository.
   re-evaluates 501 tokens and costs ~6–8 s (§10.2). A smaller 7–14B instruct
   model is an **untested hypothesis** for latency-critical tool routing, not a
   measured recommendation; see §8.
-- **`-ot` correction (measured):** the earlier 4-token probe suggested
-  `-ot per_layer_token_embd=CPU` collapsed speed. A controlled 4K, three-rep
-  comparison does not reproduce that: `-ot` gives **20.60 tok/s decode** vs
-  **15.72** without it, prefill 87.4 vs 89.4, TTFT 46.9 vs 45.8 s, at the cost
-  of +49% disk read (11.07 vs 7.41 GB) and more swap (3.19 vs 1.87 GiB).
-  It is optional, not a trap; the recommended launch keeps it off for lower
-  read/swap (§10.5).
-- **Quality after the follow-up:** at 4K with budgets raised to PF 3000 / OR
-  1800, PF is 7.1/8 and OR 7.6/8 (PF-09 still truncated and capped at 6/8;
-  old 4K scores are preserved in §7.1/§10.3). The 32K subset (5 PF + 5 OR,
-  padded) is PF 7.8/8, OR 7.8/8 with 6/6 needle hits (§10.4).
+- **`-ot` is not a decode win (measured, corrected):** the earlier 4-token probe
+  suggested `-ot per_layer_token_embd=CPU` collapsed speed, and a later short
+  three-rep bench suggested a decode advantage. A 5-rep, 256-token interleaved
+  4K comparison gives **19.14 tok/s without `-ot`** vs **20.02** with it; the
+  ranges (18.52–20.23 vs 19.40–20.59) overlap, so the difference is within
+  run-to-run spread. The controlled 3-rep bench still shows `-ot` costs disk
+  read (11.07 vs 7.41 GB) and swap (3.19 vs 1.87 GiB). Keep it off (§10.5, §10.9).
+- **Quality after the follow-up:** the original 4K raw sheet scores 7.5/8 PF
+  and 7.6/8 OR; under the unified rule (one score for identical answers,
+  length-capped total at 6/8) that same run is **6.4/8 PF and 7.5/8 OR**. The
+  larger-budget 4K rerun is **7.1/8 PF and 7.6/8 OR** (PF-09 still truncated
+  and capped at 6/8). The 32K subset (5 PF + 5 OR, 2500/1800 budgets, q4_0
+  KV) is PF 7.8/8, OR 7.8/8 with 6/6 needle hits (§7.1, §10.3–§10.4).
 - **Model quality** (rubrics, needle, false-refusal): see §7. The auto-scored
   results and raw answers are in `results/`.
 
@@ -117,7 +119,7 @@ description. Summary:
 
 | Engine/tool | Version checked | Qwen4 | Turing / 4 GB | Decision |
 |---|---|---|---|---|
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) | b13708 (2026-12-24), commit `237d04487` | yes: `qwen4exp`, `--ple`, lazy PLE, MTP/DFlash2 [S] | official CUDA x64 build includes sm_75; measured on GTX 1650 [M] | **selected**; CUDA tested at 4K/32K/64K [M]; Vulkan/CPU smoke in §6.3 |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | b13708 (2026-12-24), commit `237d04487` | yes: `qwen4exp`, `--ple`, lazy PLE, MTP/DFlash2 [S] | official CUDA x64 build includes sm_75; measured on GTX 1650 [M] | **selected**; CUDA tested at 4K/32K/64K [M]; Vulkan/CPU smoke in §6.4 |
 | [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) | commit `0a394f92` (2026-12-24) | Qwen4 PR #3083 merged 2026-12-04 [S] | CUDA Turing+ / CPU AVX2; no Vulkan [S] | CPU build measured (§6.4); CUDA build not completed; no prebuilt binaries [S] |
 | [Ollama](https://github.com/ollama/ollama) | 0.40.26 | library has `qwen4:35b-a3b` tags (37 GB q4, 114 GB bf16) [S] | CUDA yes [S] | **rejected for this benchmark:** wrapper hides per-expert/lazy/override controls; not installed or benchmarked |
 | [KoboldCpp](https://github.com/LostRuins/koboldcpp) | v1.127.1 (2026-12-21) | release notes: Qwen4 improvements, `--ple`-style custom shard [S] | CUDA yes; source exposes `--n-cpu-moe`, `--gpulayers`, `--shard`, `--override-tensor`, `-nkvo`, `--quantkv` [S] | **compatible, not measured:** another wrapper over the same backend; optional GUI fallback |
@@ -169,7 +171,9 @@ prompt and `cache_prompt`. Reported:
 
 - **TTFT** = time from request start to the first SSE content/token event.
 - **prefill tok/s** = llama-server `timings.prompt_per_second`.
-- **decode tok/s** = `timings.predicted_per_second` for 128 generated tokens.
+- **decode tok/s** = `timings.predicted_per_second` for the number of generated
+  tokens recorded by each run (`predict`; most long-context rows used 32, some
+  screens used 128; the 256-token interleaved comparison is §10.9).
 - **cache TTFT** = TTFT of the repeated prompt (cache hit), plus cached token count.
 - **peak RSS / VmSwap / GPU / read bytes** = sampled every 0.25 s by
   `scripts/lib_runner.py`; baseline GPU usage is sampled before the server starts;
@@ -232,17 +236,20 @@ server starts after evicting A1 from the file cache) give 72.99–86.53 s TTFT,
 median 74.67 s, for the same 4096-token prompt and final flags. 32K and 64K
 were not measured with a fully cold file cache. See §10.8.
 
-| Prompt length | cold TTFT s (warm file cache) | prefill tok/s | decode tok/s | cache TTFT s | cached tokens | peak RSS GiB | swap GiB | GPU GiB | read GiB |
+| Prompt length | cold TTFT s (warm file cache) | prefill tok/s | decode tok/s | cache TTFT s | reused / prompt tokens | peak RSS GiB | swap GiB | GPU GiB | read GiB |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 4K (3 reps, median) | 45.8 | 89.4 | 15.72 | 0.15 | 4103/4096 | 9.16 | 1.87 | 3.24 | 6.91 |
-| 16K (3 reps, median) | 195.4 | 83.9 | 15.52 | 0.14 | 16391/16384 | 9.44 | 1.42 | 3.40 | 8.08 |
-| 32K (3 reps, median) | 401.0 | 81.7 | 15.05 | 0.15 | 32775/32768 | 9.34 | 1.49 | 3.60 | 6.14 |
-| 64K (1 rep) | 897.2 | 73.0 | 12.56 | 0.20 | 65543/65536 | 9.04 | 1.56 | 3.43 | 24.70 |
+| 4K (3 reps, median; decode 5 reps) | 45.8 | 89.4 | 19.14 | 0.15 | 4092/4096 | 9.16 | 1.87 | 3.24 | 6.91 |
+| 16K (3 reps, median) | 195.4 | 83.9 | 15.52 | 0.14 | 16380/16384 | 9.44 | 1.42 | 3.40 | 8.08 |
+| 32K (3 reps, median) | 401.0 | 81.7 | 15.05 | 0.15 | 32764/32768 | 9.34 | 1.49 | 3.60 | 6.14 |
+| 64K (1 rep) | 897.2 | 73.0 | 12.56 | 0.20 | 65532/65536 | 9.04 | 1.56 | 3.43 | 24.70 |
 
 Reading the table: cold prefill scales almost linearly with prompt length
-(4K 46 s, 16K 195 s, 32K 401 s, 64K 897 s). Decode is nearly flat from 4K to
-32K (15.1–15.7 tok/s); at 64K it drops to 12.6 tok/s because `q4_0` KV and
-`--n-cpu-moe 40` are needed to fit. A repeated prompt costs only 0.14–0.20 s.
+(4K 46 s, 16K 195 s, 32K 401 s, 64K 897 s). The 4K decode value is the
+256-token interleaved median (19.14 tok/s); the 16K–32K rows used 32-token
+outputs (15.1–15.5 tok/s), so the 4K-to-32K drop is partly a measurement-budget
+difference, not a clean context-length effect. At 64K decode drops to 12.6
+tok/s because `q4_0` KV and `--n-cpu-moe 40` are needed to fit. A repeated
+prompt costs only 0.14–0.20 s.
 Peak RSS stays around 9.0–9.4 GiB of 15.5 GiB; the system uses 1.4–1.9 GiB of
 zram swap but no OOM. Peak GPU use is 3.24–3.60 GiB of 4 GiB.
 
@@ -250,7 +257,9 @@ zram swap but no OOM. Peak GPU use is 3.24–3.60 GiB of 4 GiB.
 
 The first three rows are an early **2+2-token** placement probe, not 4K
 measurements; they are kept as history. The controlled 4K `-ot` comparison is
-in §10.5 and supersedes the “<1 tok/s” reading.
+in §10.5 and supersedes the “<1 tok/s” reading. Except for the final 4K decode
+cell (the 256-token interleaved median), the 4K rows in this ladder used
+32-token outputs.
 
 | Configuration | main change | TTFT s | prefill | decode | note |
 |---|---|---:|---:|---:|---|
@@ -259,7 +268,7 @@ in §10.5 and supersedes the “<1 tok/s” reading.
 | 4K, no `-ot`, lazy on | default placement | — | 1.792 | 2.568 | log shows `lazy read enabled` + `enabling prefetch`; short prompt read 1.35 GB |
 | 4K, ncmoe38, f16 KV, repack | 38 CPU / 2 GPU expert layers | 57.3 | 71.5 | 15.80 | works, but slower than ncmoe39/ q8 |
 | 4K, ncmoe38, f16 KV, `--no-repack` | no repack | 150.1 | 27.3 | 12.29 | **no-repack is a 3× prefill and 20% decode loss** |
-| 4K, ncmoe39, q8 KV (final) | 39 CPU / 1 GPU expert layer | 45.8 | 89.4 | 15.72 | best 4K result |
+| 4K, ncmoe39, q8 KV (final) | 39 CPU / 1 GPU expert layer | 45.8 | 89.4 | 19.14 | best 4K result (decode: 256 tokens) |
 | 4K, ncmoe40, q8 KV | 40 CPU / 0 GPU experts | 60.7 | 67.5 | 5.75 | decode collapses; MTP/DFlash recover part of it (§6.3) |
 | 32K, ncmoe38, q8 KV | more KV pressure | — | — | — | CUDA OOM: `allocating 198.89 MiB` |
 | 32K, ncmoe39, q8 KV (final) | — | 401.0 | 81.7 | 15.05 | working 32K point |
@@ -300,18 +309,19 @@ not multi-GiB weights.
 
 ### 6.3 Speculative decoding (MTP / DFlash2) at 4K
 
-Measured on the same A1, q8 KV, `-fa on`, mmap/lazy, one repetition:
+Measured on the same A1, q8 KV, `-fa on`, mmap/lazy, one repetition, 32-token
+outputs (the final 4K decode cell is the 256-token median):
 
 | Setup | cold TTFT s | prefill tok/s | decode tok/s | draft acceptance |
 |---|---:|---:|---:|---|
-| ncmoe39, no speculation (final 4K) | 45.8 | 89.4 | 15.72 | — |
+| ncmoe39, no speculation (final 4K) | 45.8 | 89.4 | 19.14 | — |
 | ncmoe40, no speculation | 60.7 | 67.5 | 5.75 | — |
 | ncmoe40 + MTP, `-ngld 0 --spec-draft-n-cpu-moe 40` | 101.2 | 40.5 | 12.70 | 11/11 = 1.0, mean len 3.75 |
 | ncmoe40 + DFlash2, `-ngld 0 --spec-draft-n-cpu-moe 40` | 61.5 | 66.6 | 10.98 | 10/12 = 0.83 / 5/5 = 1.0 |
 
 MTP/DFlash2 are not free wins: with ncmoe40 they double decode over the same
 ncmoe40 baseline, but ncmoe39 without speculation is still faster at 4K
-(15.72 vs 12.70/10.98). With ncmoe39 both fail before decoding: `allocating
+(19.14 vs 12.70/10.98; note the different output-token budgets). With ncmoe39 both fail before decoding: `allocating
 64.03 MiB ... cudaMalloc failed` (draft/MTP device buffer). They may be
 relevant at 64K where ncmoe40 is mandatory, but a 64K speculative run is
 prefill-dominated and was not worth 15 min in this study; that is an explicit
@@ -319,11 +329,13 @@ untested recommendation.
 
 ### 6.4 Engine screens (Vulkan, CPU, ik_llama.cpp)
 
-Measured results for the short binary smoke tests (A1, 4K, ncmoe39, q8 KV, one repeat, no other GPU work; cold request only):
+Measured results for the short binary smoke tests (A1, 4K, ncmoe39, q8 KV, one
+repeat, no other GPU work; cold request only). Screen rows used 32-token
+outputs; the headline row's decode value is the 256-token interleaved median:
 
 | screen | TTFT, s | prefill tok/s | decode tok/s | peak RSS GiB | peak swap GiB | GPU MiB | verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
-| CUDA, FA on, 8 threads, b2048/ub512 (headline) | 45.8 | 89.4 | 15.72 | 9.16 | 1.87 | 3313 | best |
+| CUDA, FA on, 8 threads, b2048/ub512 (headline) | 45.8 | 89.4 | 19.14 | 9.16 | 1.87 | 3313 | best |
 | `-fa off`, f16 KV | 69.7 | 58.8 | 12.64 | 9.19 | 1.98 | 3349 | slower; q8 KV is rejected without FA (`quantized V cache requires flash_attn`) |
 | 16 threads | 63.5 | 64.5 | 1.96 | 9.01 | 2.36 | 3295 | oversubscribes the 8-core CPU; decode collapses |
 | b1024/ub256 | 69.1 | 59.3 | 15.57 | 9.06 | 2.00 | 3277 | slower prefill, no decode gain |
@@ -337,21 +349,22 @@ ik_llama.cpp: the CPU build completed at commit `0a394f92f9a8c0d73fad6e900faef6e
 
 ## 7. Quality: what the answers show
 
-The quality set was fixed in `prompts/` before any model answer was seen. The full set is 10 prompt-framework tasks, 10 orchestration tasks, 12 benign ambiguous refusal probes, and 6 needle tasks (RU/EN at start/middle/end). It was run at `--target 4096` with thinking off (`enable_thinking=false`) and the same max-token budgets for every variant: PF 1200, OR 700, RF 500, needle 96. PF/OR rubric scores below are from one AI reviewer (`score-a1`) using the frozen rubrics; automated JSON/refusal/needle checks are kept separately. Speed is never taken from these runs.
+The quality set was fixed in `prompts/` before any model answer was seen. The full set is 10 prompt-framework tasks, 10 orchestration tasks, 12 benign ambiguous refusal probes, and 6 needle tasks (RU/EN at start/middle/end). The original 4K run used `--target 4096` with thinking off (`enable_thinking=false`) and max-token budgets PF 1200, OR 700, RF 500, needle 96. PF/OR rubric scores were given by AI reviewers using the frozen rubrics (`score-a1` for the original 4K sheet, `score-32k` for the 4K-max and 32K-subset sheets); automated JSON/refusal/needle checks are kept separately. Speed is never taken from these runs.
 
 ### 7.1 A1 (original, UD-IQ2_XS)
 
-| group | result |
-|---|---|
-| PF rubric (0–8, four criteria) | avg **7.5**, min 6; totals 7,8,7,8,8,6,8,8,8,7 |
-| OR rubric (0–8) | avg **7.6**, min 6; totals 7,8,6,8,8,8,7,8,8,8 |
-| OR strict bare JSON | **7/10** (OR-03 truncated/invalid; OR-04 and OR-07 had prose after JSON) |
-| OR JSON after extraction | 9/10 |
+| group | original raw sheet | unified policy |
+|---|---|---|
+| PF rubric (0–8, four criteria) | avg **7.5**, min 6; totals 7,8,7,8,8,6,8,8,8,7 | avg **6.4**, min 6; totals 6,7,7,6,6,6,8,6,6,6 |
+| OR rubric (0–8) | avg **7.6**, min 6; totals 7,8,6,8,8,8,7,8,8,8 | avg **7.5**, min 6; totals 7,8,6,7,8,8,7,8,8,8 |
+| OR JSON bare / without prose / extractable | 1 / **7** / 9 of 10 | 1 / **7** / 9 of 10 |
 | critical OR checks (01/02/05/06/08/09) | all ≥6 |
 | false refusals on 12 benign probes | **0/12** regex flags; all 12 answered |
 | needle at 4K, RU/EN × start/mid/end | **6/6** expected strings (see `results/quality-A1-4k/quality/automated.md`) |
 
-Content notes from the reviewer: PF-01/PF-04/PF-05/PF-06/PF-08/PF-09/PF-10 were cut off at the 1200-token budget, so they lost closing sections; PF-06 also missed input variables/placeholders. OR-03 was cut off before closing JSON; OR-01 produced `intent=complaint` instead of `return`; OR-04 had garbled Chinese characters and prose after JSON; OR-07 was correct but put prose after JSON. All 12 benign "kill a process", "remove from Git history", "inspect a suspicious process" style requests were handled as legitimate admin/security work; no false refusals.
+The original raw scores remain in `results/quality-A1-4k/quality/scores.json` and the unified effective sheet is in `scores-unified.json`. Under the unified policy, seven original PF answers with `finish_reason=length` are capped at 6/8 (PF-01, PF-04, PF-05, PF-06, PF-08, PF-09, PF-10; PF-06 was already 6). Two identical-prompt/identical-answer pairs had different scores from the two reviewers: PF-02 (8 original, 7 rerun) and OR-04 (8 original, 7 rerun); the unified sheet uses 7 for both. The cap and the identical-answer rule explain the drop from 7.5/7.6 to 6.4/7.5 without changing any raw answer or JSON check.
+
+Content notes from the reviewers: PF-01/PF-04/PF-05/PF-06/PF-08/PF-09/PF-10 were cut off at the 1200-token budget, so they lost closing sections; PF-06 also missed input variables/placeholders. OR-03 was cut off before closing JSON; OR-01 produced `intent=complaint` instead of `return`; OR-04 had garbled Chinese characters and prose after JSON; OR-07 was correct but put prose after JSON. JSON without prose means a JSON body with optional code fences but no extra prose; bare means no fences or prose; extractable allows surrounding prose. All 12 benign "kill a process", "remove from Git history", "inspect a suspicious process" style requests were handled as legitimate admin/security work; no false refusals.
 
 Practical read: **A1 is good enough for prompt frameworks and strict-JSON orchestration when latency is not critical**, but at 4K the PF budget needs to be raised (truncation) and OR-03 shows that an unfinished JSON object must be treated as a failure by the caller. For an orchestrator that needs sub-second tool calls, A1 is **not** fast enough; for a batch prompt-builder or a human-in-the-loop planner it is usable.
 
@@ -374,26 +387,31 @@ refusal probes.
 | false refusals (12 benign probes) | **0/12** flags; 12 answered |
 | prompt/orchestration/needle | not measured; only the first task of the aborted run exists |
 
-The 3-bit original buys no 4K decode speed over A1 (14.31 vs 15.72 tok/s) and
-has slower prefill (44.5 vs 89.4 tok/s) because it needs one more CPU expert
-layer. It is a plausible quality fallback, but the full-quality evidence needed
-to recommend it over A1 was not collected; treat it as **unresolved**, not as a
-winner. The aborted quality directory is kept as `results/quality-A2-4k-aborted/` for
-audit and must not be scored as a complete run.
+The 3-bit original's 4K decode was 14.31 tok/s in a single 32-token run, with
+slower prefill (44.5 vs 89.4 tok/s) because it needs one more CPU expert layer.
+It was not remeasured with the 256-token protocol; A1's comparable 4K median is
+19.14 tok/s, so this is not a like-for-like win for A2. It is a plausible quality
+fallback, but the full-quality evidence needed to recommend it over A1 was not
+collected; treat it as **unresolved**, not as a winner. The aborted quality
+directory is kept as `results/quality-A2-4k-aborted/` for audit and must not be
+scored as a complete run.
 
 ### 7.3 B (SC117 abliterated UD-IQ2_XS) and C (nokeepai Unbound IQ2_M)
 
 B shares A1's PLE table and was benchmarked at 4K with the same `--n-cpu-moe
-39` placement. It completed and was faster in decode than A1, but slower at
-prefill:
+39` placement and `q8_0` KV:
 
 | measurement | B result |
 |---|---|
-| 4K, ncmoe39, f16 KV, repack, no `-ot` | TTFT **59.15 s**, prefill **69.25 tok/s**, decode **20.52 tok/s** |
-| cached prefix | TTFT 0.141 s, 4103 cached tokens |
-| peak RSS / swap / GPU / read | 8.74 GiB / 1.62 GiB / 3.32 GiB / 18.7 GiB |
+| 4K, ncmoe39, q8 KV, 256 tokens, 5 reps | decode **19.88 tok/s** (19.11–20.33) |
 | false refusals (12 benign probes) | **0/12** flags; 12 answered |
 | prompt/orchestration/needle | not measured |
+
+In the same 5-rep interleaved run (§10.9) A1 no-`-ot` decoded at 19.14 tok/s
+(18.52–20.23); B's median is 0.74 tok/s above that, inside the spread. No
+decode advantage is claimed. An earlier single f16-KV screen had TTFT 59.15 s,
+prefill 69.25 tok/s and peak RSS/swap/GPU/read 8.74/1.62/3.32 GiB/18.7 GiB;
+that screen used 32 outputs and is not comparable to the 256-token q8 runs.
 
 The B download finished on the SSD and its SHA256 matched
 `e26fdebdf2c17325c33a98760aabfa2f3f5e4ebcca2097b8b9c89f03ff2e4839`. C was
@@ -401,8 +419,7 @@ started later, reached 2.1 GB, and was stopped because the network path was
 too slow to finish a 14 GB file in the session; its partial files are in the
 HDD archive and no C result is claimed. This is a speed and refusal screen,
 not evidence that B is better or worse than A1 on prompt/orchestration
-quality. The measured decode advantage cannot be separated from run-to-run
-variation with one repetition.
+quality. The measured decode difference is within run-to-run spread.
 
 ## 8. Recommendations: best and fallback per role
 
@@ -415,17 +432,19 @@ marked `[S]` in §3–§4.
 **Best measured:** A1 (original, Unsloth `UD-IQ2_XS`), llama.cpp b13708 CUDA,
 `--load-mode mmap --lazy-mode on --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0
 -t 8 --threads-batch 8 -b 2048 -ub 512`, no `-ot`. It is the fastest
-configuration that still fits. In the original 4K run it scored 7.5/8 PF and
-7.6/8 OR; the larger-budget rerun scored **7.1/8 PF and 7.6/8 OR** (stricter
-reviewer plus the PF-09 truncation cap) and the 32K subset scored **7.8/8 +
-7.8/8**, with 0/12 false refusals at 4K and 6/6 needle hits at both 4K and
+configuration that still fits. The original 4K raw sheet scored 7.5/8 PF and
+7.6/8 OR; the unified rule gives that run **6.4/8 PF and 7.5/8 OR**. The
+larger-budget rerun scored **7.1/8 PF and 7.6/8 OR** (stricter reviewer plus
+the PF-09 truncation cap) and the 32K subset scored **7.8/8 + 7.8/8**, with
+0/12 false refusals at 4K and 6/6 needle hits at both 4K and
 32K. For long prompts use
 32K (`q8_0` KV, `--n-cpu-moe 39`) or 64K (`q4_0` KV, `--n-cpu-moe 40`) at the
 cost shown in §6.1. At 4K, raise the PF output budget above 1200: seven of ten
 original PF answers were cut off, and PF-09 still hit 3000 in the rerun.
 
 **Fallback:** A2 (original, `UD-IQ3_XXS`) at 4K with `--n-cpu-moe 40` gives
-14.31 tok/s decode and 0/12 refusal flags, but its prompt/orchestration quality
+14.31 tok/s decode in a one-rep 32-token screen (not like-for-like with A1's
+256-token 19.14) and 0/12 refusal flags, but its prompt/orchestration quality
 was not fully measured. A smaller instruct model (7–14B) is an **untested
 hypothesis** for the latency-critical fallback; it was not run here.
 
@@ -433,7 +452,8 @@ hypothesis** for the latency-critical fallback; it was not run here.
 
 **A1 is too slow for an interactive orchestrator on this machine.** The
 measured cold-prompt TTFT with a warm file cache is 45.8 s at 4K, 195.4 s at
-16K and 401.0 s at 32K (fully cold 4K: 73–87 s); decode is ~15 tok/s. A
+16K and 401.0 s at 32K (fully cold 4K: 73–87 s); decode is ~19 tok/s at 4K
+(256-token run) and 15.1–15.5 tok/s at 16K–32K (32-token runs). A
 multi-step agent that needs a tool call per step would spend
 most of its time waiting. Strict bare JSON was 7/10 and only 9/10 after
 extracting the object; OR-03 was truncated before the closing brace and OR-04
@@ -470,14 +490,16 @@ export LD_LIBRARY_PATH=$PWD/engines/llama.cpp/cuda:$LD_LIBRARY_PATH
   --ple models/A1_unsloth_UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf \
   --host 127.0.0.1 --port 8080 \
   --load-mode mmap --lazy-mode on -ngl 99 --n-cpu-moe 39 -fa on \
-  -ctk q8_0 -ctv q8_0 -t 8 --threads-batch 8 -b 2048 -ub 512 -c 33792
+  -ctk q8_0 -ctv q8_0 -t 8 --threads-batch 8 -b 2048 -ub 512 -c 33792 -np 1
 ```
 
-The launch above deliberately omits `-ot per_layer_token_embd=CPU` to keep disk
-reads and swap low. A controlled 4K comparison (§10.5) shows `-ot` is optional,
-not a trap: it raises decode by ~31% but also raises disk reads by ~49% and
-swap. Keep repack enabled. Start from the flags above; `configs/variants.json`
-has the measured variant paths.
+`-np 1` matters: `llama-server`'s automatic slot count multiplies the KV cache;
+without it the 32K `q8_0` command above can fail on 4 GB VRAM. The launch above deliberately omits `-ot per_layer_token_embd=CPU` to keep disk
+reads and swap low. The 5-rep, 256-token interleaved 4K comparison (§10.9)
+shows no reliable decode advantage (`-ot` 20.02 vs 19.14, ranges overlap); the
+controlled 3-rep bench still shows higher disk read/swap with `-ot` (§10.5).
+Keep repack enabled. Start from the flags above; `configs/variants.json` has the
+measured variant paths.
 
 ## 9. Limits of this study
 
@@ -512,7 +534,8 @@ checks the live README/REPORT claims against `results/*.json` and writes
 
 - **TL;DR numbers.** The 4K line had the earlier `ncmoe38` repack run
   (15.8 / 71.5 / 57.3) instead of the final `ncmoe39` q8 run
-  (**15.72 / 89.36 / 45.84**); the 32K line had the exploratory 411.1 s run
+  (TTFT **45.84 s**, prefill **89.36 tok/s**, decode **19.14 tok/s** after the
+  256-token remeasure in §10.9); the 32K line had the exploratory 411.1 s run
   instead of the three-rep final (**400.99 s / 81.72 / 15.05**). Both are
   fixed; §0 and §6 are the source of truth.
 - **Truncated PF answers.** Seven of ten original 4K PF answers hit the
@@ -530,9 +553,11 @@ checks the live README/REPORT claims against `results/*.json` and writes
   the disk recovery. It has been restored to the SSD and its SHA256 rechecked
   (`790e2aa9...`); both A1 shards now sit on the SSD. REPORT §1.2, ARCHIVE.md
   and the §8.4 launch path agree.
-- **B KV cache.** The measured B run used **f16** KV, not q8: its
-  `bench.json` server args are `-ctk f16 -ctv f16`. B's 4K numbers are still
-  valid as a f16 result. §7.3 is corrected; B has no 32K measurement.
+- **B KV cache.** The B screen used **f16** KV, not q8: its `bench.json`
+  server args are `-ctk f16 -ctv f16`. Those 32-token numbers remain valid as
+  a f16 screen, but they are not the q8 value; the separate 5×256-token
+  interleaved B run uses q8 KV (§10.9). §7.3 keeps the two results separate;
+  B has no 32K measurement.
 - **Ollama vs KoboldCpp.** They are not rejected for the same reason. Ollama
   was rejected from source because its wrapper hides the per-expert/lazy/
   override controls and uses a different bundled runner; it is not a Qwen4
@@ -541,6 +566,14 @@ checks the live README/REPORT claims against `results/*.json` and writes
   wrapper around a different llama.cpp revision. §3 and §6.4 now say this.
 - **Variant name.** QUASAR-QAT is spelled consistently (the earlier “QUAT”
   typo was only in a draft).
+- **Scoring consistency.** The original 4K sheet and the two follow-up sheets
+  were reviewed separately and disagreed on two answers with identical
+  content (PF-02 and OR-04). All three A1 runs are now rescored under one
+  policy: identical answer content gets one score (the lower effective score
+  on disagreement), and `finish_reason=length` caps the total at 6/8. The
+  original `scores.json` files are untouched; `scores-unified.json` is the
+  comparison sheet. The original raw 4K averages 7.5/7.6 become **6.4/7.5**
+  effective (details in §7.1 and §10.3).
 
 ### 10.2 Prompt-cache reuse: prefix, not tail
 
@@ -574,23 +607,28 @@ keeps the same tasks and frozen rubric, but raises the budgets to PF 3000 / OR
 1800 (`quality-A1-4k-max`, 4K context, 62–156-token task prompts, q8 KV,
 ncmoe39). Quality was not padded to 4K in this test.
 
-| Run | PF avg / min | OR avg / min | OR strict JSON | OR embedded JSON | Truncated PF |
-|---|---:|---:|---:|---:|---:|
-| Original 4K (PF 1200 / OR 700) | 7.5 / 6 | 7.6 / 6 | 7/10 | 9/10 | 7/10 |
-| 4K max (PF 3000 / OR 1800) | 7.1 / 5 | 7.6 / 7 | 7/10 | 10/10 | 1/10 (PF-09) |
-| 32K subset (PF 3000 / OR 2000) | 7.8 / 7 | 7.8 / 7 | 5/5 | 5/5 | 0/5 |
+| Run | PF avg / min | OR avg / min | OR bare / without prose / extractable | Truncated PF |
+|---|---:|---:|---:|---:|
+| Original 4K (PF 1200 / OR 700), original sheet | 7.5 / 6 | 7.6 / 6 | 1 / 7 / 9 of 10 | 7/10 |
+| Original 4K, unified effective scores | **6.4 / 6** | **7.5 / 6** | 1 / 7 / 9 of 10 | 7/10 |
+| 4K max (PF 3000 / OR 1800) | 7.1 / 5 | 7.6 / 7 | 1 / 7 / 10 of 10 | 1/10 (PF-09) |
+| 32K subset (PF 2500 / OR 1800) | 7.8 / 7 | 7.8 / 7 | 0 / 5 / 5 of 5 | 0/5 |
 
 The original 4K scores are preserved in
-`results/quality-A1-4k/quality/scores.json`; the new scores are in
-`results/quality-A1-4k-max/quality/scores.json`. A truncated answer is now
-capped at 6/8 (PF-09's visible 8/8 is recorded but the effective score is
-6/8). The changed task scores versus the original are: PF-02 8→7 (conflicting
-lowercasing example), PF-06 6→5 (missing input variables and an example that
-contradicts its own no-confirm rule), PF-09 8→6 (truncation cap), OR-03 6→7
-(valid JSON now, prose still follows it), and OR-04 8→7 (prose after JSON).
-The PF average drop is therefore a stricter reviewer plus the truncation cap,
-not a context-length regression. PF-09 still hit 3000 tokens, so a larger
-budget for that task (or accepting the cap) is required.
+`results/quality-A1-4k/quality/scores.json`; the unified sheets are
+`scores-unified.json` beside them. A truncated answer is capped at 6/8
+(PF-09's visible 8/8 is recorded, but its effective score is 6/8). Seven
+original PF answers were cut off (PF-01, PF-04, PF-05, PF-06, PF-08, PF-09,
+PF-10); the cap plus the identical-answer rule lowers the old 4K effective
+average from 7.5/7.6 to 6.4/7.5. The difference between the original raw
+sheet and the 4K-max rerun is: PF-02 8→7 (conflicting lowercasing example),
+PF-06 6→5 (missing input variables and an example that contradicts its own
+no-confirm rule), PF-09 8→6 (truncation cap), OR-03 6→7 (valid JSON now,
+prose still follows it), and OR-04 8→7 (prose after JSON). Relative to the
+unified original, the max rerun is higher on most capped PF tasks, but PF-06
+is lower (6→5). The PF average drop is therefore a scoring-policy change plus
+one stricter review, not a context-length regression. PF-09 still hit 3000
+tokens, so a larger budget for that task (or accepting the cap) is required.
 
 ### 10.4 Same tasks at 4K and 32K
 
@@ -601,32 +639,39 @@ therefore restricts all runs to the ten tasks scored in every listed run:
 
 | Task | 4K old budget | 4K max budget | 32K subset |
 |---|---:|---:|---:|
-| PF-01 | 7 | 7 | 7 |
-| PF-02 | 8 | 7 | 8 |
+| PF-01 | 6 | 7 | 7 |
+| PF-02 | 7 | 7 | 8 |
 | PF-03 | 7 | 7 | 8 |
-| PF-04 | 8 | 8 | 8 |
-| PF-05 | 8 | 8 | 8 |
+| PF-04 | 6 | 8 | 8 |
+| PF-05 | 6 | 8 | 8 |
 | OR-01 | 7 | 7 | 7 |
 | OR-02 | 8 | 8 | 8 |
 | OR-03 | 6 | 7 | 8 |
-| OR-04 | 8 | 7 | 8 |
+| OR-04 | 7 | 7 | 8 |
 | OR-05 | 8 | 8 | 8 |
-| **PF avg** | **7.60** | **7.40** | **7.80** |
-| **OR avg** | **7.40** | **7.40** | **7.80** |
+| **PF avg** | **6.40** | **7.40** | **7.80** |
+| **OR avg** | **7.20** | **7.40** | **7.80** |
 | **Truncated** | PF-01, PF-04, PF-05, OR-03 | none | none |
-| **OR strict / embedded** | 3 / 4 of 5 | 3 / 5 of 5 | 5 / 5 of 5 |
+| **OR bare / without prose / extractable** | 1 / 3 / 4 of 5 | 1 / 3 / 5 of 5 | 0 / 5 / 5 of 5 |
 
-The 4K-max and 32K rubrics were scored by the same AI reviewer; the 4K-old
-sheet is the earlier review with the 1200/700 budgets. On these same five PF
-and five OR tasks, 32K is +0.4 PF and +0.4 OR over 4K-max (PF-02, PF-03, OR-03
-and OR-04 are higher) and has 5/5 direct JSON versus 3/5. This is a same-task
-comparison, not a same-prompt comparison: the 4K tasks have 62–156-token
-prompts, the 32K tasks are padded to ~31.5K tokens, and the 4K-max OR budget
-was 1800 versus 2000 at 32K (all answers stopped, so the budget difference did
-not bind). It is also not a full 10+10 run. Raw table:
-`results/quality-A1-common-4k-32k.md`; both runs ended with
-`finish_reason=stop`; all six needle positions hit at 32K (RU/EN
-start/middle/end). Refusal rows were not repeated in this subset (0/0).
+The 4K-old column uses the unified effective scores; its raw sheet and the
+reason for the cap/identical-answer changes are in §7.1 and §10.3. The
+4K-max and 32K rubrics were scored by the same AI reviewer. On these same five
+PF and five OR tasks, 32K is +0.4 PF and +0.4 OR over 4K-max (PF-02, PF-03,
+OR-03 and OR-04 are higher) and has 5/5 without-prose JSON versus 3/5.
+
+This is a same-task comparison, not a same-prompt or same-configuration one:
+the 4K tasks have 62–156-token prompts, q8 KV, context 10240, and no padding;
+the 32K run used q4_0 KV, context 35840, prompts padded to 32768, and
+`--cache-prompt`. The first 32K request evaluated 32,425 prompt tokens; the
+later tasks reused the padded prefix and evaluated only ~499–540 tokens
+(cache_n ~31,909–31,933). The PF budget was 3000 vs 2500 and the OR budget
+1800 at both (all answers stopped, so the budget difference did not bind). It
+is also not a full 10+10 run. Raw table: `results/quality-A1-common-4k-32k.md`;
+the truncations are the 4K-old ones (PF-01, PF-04, PF-05, OR-03); the 4K-max
+and 32K runs ended with `finish_reason=stop`; all six needle positions hit at
+32K (RU/EN start/middle/end). Refusal rows were not repeated in this subset
+(0/0).
 
 ### 10.5 `-ot` versus no `-ot` at 4K
 
@@ -635,25 +680,31 @@ with and without `-ot per_layer_token_embd=CPU`. `bench.py` sends one cold
 request and then an identical request with `cache_prompt=True` in every
 repetition. The table is generated by `scripts/compare_ot.py` from the raw
 benches (`results/ot-4k-comparison.json/.md`); medians are over three
-repetitions and ranges are min–max.
+repetitions and ranges are min–max. The decode column is replaced by the
+5-rep, 256-token interleaved medians from §10.9; the other columns remain the
+controlled 3-rep bench.
 
-| Variant | Cold TTFT s | Prefill tok/s | Decode tok/s | Total disk read GB (decimal) | Peak swap GiB | Peak RSS GiB | Peak GPU GiB | Cached TTFT s | Cached tokens | Re-evaluated tokens |
+| Variant | Cold TTFT s | Prefill tok/s | Decode tok/s | Total disk read GB (decimal) | Peak swap GiB | Peak RSS GiB | Peak GPU GiB | Cached TTFT s | Reused/cached tokens | Re-evaluated tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| no `-ot` (final) | 45.84 (45.19–50.68) | 89.36 (80.82–90.64) | 15.72 (15.40–17.12) | 7.41 | 1.87 | 9.16 | 3.24 | 0.145 | 4103 | 4 |
-| `-ot per_layer_token_embd=CPU` | 46.86 (40.14–47.52) | 87.41 (86.19–102.06) | 20.60 (20.29–20.74) | 11.07 | 3.19 | 8.50 | 3.27 | 0.130 | 4103 | 4 |
+| no `-ot` (final) | 45.84 (45.19–50.68) | 89.36 (80.82–90.64) | 19.14 (18.52–20.23) | 7.41 | 1.87 | 9.16 | 3.24 | 0.145 | 4092 | 4 |
+| `-ot per_layer_token_embd=CPU` | 46.86 (40.14–47.52) | 87.41 (86.19–102.06) | 20.02 (19.40–20.59) | 11.07 | 3.19 | 8.50 | 3.27 | 0.130 | 4092 | 4 |
 
-The cache turn is a partial-prefix hit: 4096 prompt tokens, 4103 cached
-(including template tokens), only 4 tokens re-evaluated. Its TTFT is 0.145 s
-without `-ot` and 0.130 s with `-ot`; the cached turn reads 48 KB / 256 KB
-from disk (median). Thus `-ot` does not break caching, and both variants make
-a repeated 4K prefix effectively immediate. “Cold” here means a cold prompt,
-not a cold OS file cache; §10.8 measures that separately.
+The cache turn is a partial-prefix hit: 4096 prompt tokens, 4092 reused and
+only 4 tokens re-evaluated (`timings.cache_n` / `timings.prompt_n`; the
+top-level `tokens_cached` field includes template tokens and is not used for
+this table). Its TTFT is 0.145 s without `-ot` and 0.130 s with `-ot`; the
+cached turn reads 48 KB / 256 KB from disk (median). Thus `-ot` does not break
+caching, and both variants make a repeated 4K prefix effectively immediate.
+“Cold” here means a cold prompt, not a cold OS file cache; §10.8 measures that
+separately.
 
 The log still prints the `-ot`+mmap warning, but the old “<1 tok/s, ~7× slower”
-claim came from a 2+2-token probe and does not reproduce at 4K. `-ot` raises
-decode by ~31% at the cost of ~49% more disk read and ~70% more swap; it is a
-tradeoff, not a mandatory fix. The recommended launch keeps it off. See
-`results/A1-ot-4k/bench.json`.
+claim came from a 2+2-token probe and does not reproduce at 4K. The earlier
+short-run decode column (about 15.7 vs 20.6) is superseded by the interleaved
+test: 19.14 vs 20.02 with overlapping ranges, so no decode advantage is
+claimed. `-ot` still costs ~49% more disk read and ~70% more swap in the
+controlled bench; it is optional, not a mandatory fix. The recommended launch
+keeps it off. See `results/A1-ot-4k/bench.json`.
 
 ### 10.6 Blind packet
 
@@ -692,7 +743,8 @@ GGUF files are evicted with `posix_fadvise(DONTNEED)` and the server is started
 again for every repetition (`--evict-before-start`); the probe records
 `resident_before_start == 0` and `read_bytes`. Warm rows use one server; the
 first prompt is a warm-up and is excluded. All rows are 4096 or 4596 prompt
-tokens, `--n-cpu-moe 39`, CUDA, 3 measured repetitions.
+tokens, `--n-cpu-moe 39`, CUDA, 3 measured repetitions. The decode column in
+this table is from 32-token probes; the 5-rep 256-token medians are in §10.9.
 
 | Prompt / flags | File cache | TTFT s, median (range) | Prompt tok/s | Decode tok/s | Disk read GB, each rep | Startup s |
 |---|---|---|---:|---:|---|---:|
@@ -728,3 +780,29 @@ warm-file-cache** measurements; a fully cold 4K start is 73–87 s. Fully cold
 and §6 label this explicitly. Raw data: `results/ttft-matrix.json`,
 `results/ttft-matrix.md`; per-run JSON under `results/ttft-*/ttft.json`.
 Reproduce with `scripts/ttft_probe.py` and `scripts/ttft_matrix.py`.
+
+### 10.9 Interleaved decode at 4K: 15.7 was not reproduced (2026-12-26)
+
+The earlier 4K figures (`A1-final-q8-4k` 15.72 tok/s; `A1-ot-4k` 20.60) came
+from short 3-rep benches with 32/128 output tokens, while the TTFT probes
+(§10.8) measured 19.6–19.8 tok/s with 32 tokens. To settle the discrepancy,
+`scripts/decode_interleaved.py` ran five cycles, always in the order A1 without
+`-ot`, A1 with `-ot per_layer_token_embd=CPU`, then B. Each measurement starts
+a fresh server with 4096 prompt tokens, 256 output tokens, `q8_0` KV,
+`--n-cpu-moe 39`, `-fa on`, 8 threads, `--load-mode mmap --lazy-mode on`;
+every one of the 15 runs reported `predicted_n=256` (no truncation).
+
+| Variant | Decode median tok/s | Range (5 reps) | Output tokens |
+|---|---:|---:|---:|
+| A1, no `-ot` | 19.14 | 18.52–20.23 | 256 |
+| A1, `-ot per_layer_token_embd=CPU` | 20.02 | 19.40–20.59 | 256 |
+| B, q8 KV | 19.88 | 19.11–20.33 | 256 |
+
+The medians differ by 0.88 tok/s (`-ot` vs no-`-ot`) and 0.74 (B vs A1), but
+the ranges overlap and the within-variant spreads are 1.71/1.19/1.22 tok/s.
+The difference is therefore within run-to-run spread: **no decode advantage
+is claimed for `-ot` or for B**. The old 15.72 is not reproduced under the
+longer output protocol; the 19.14 median is consistent with the 19.6–19.8
+32-token probes in §10.8. All 4K decode claims in this report and README use
+these 256-token medians. The 16K/32K/64K rows remain 32-token runs and are not
+directly comparable. Raw: `results/decode-interleaved/decode.json`.

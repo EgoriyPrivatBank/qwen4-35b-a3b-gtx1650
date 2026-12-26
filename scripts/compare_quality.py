@@ -3,9 +3,9 @@
 
 Example:
   python3 scripts/compare_quality.py \
-      --run 4K-old=results/quality-A1-4k/quality/scores.json \
-      --run 4K-max=results/quality-A1-4k-max/quality/scores.json \
-      --run 32K=results/quality-A1-32k-subset/quality/scores.json \
+      --run 4K-old=results/quality-A1-4k/quality/scores-unified.json \
+      --run 4K-max=results/quality-A1-4k-max/quality/scores-unified.json \
+      --run 32K=results/quality-A1-32k-subset/quality/scores-unified.json \
       --out-json results/quality-A1-common-4k-32k.json \
       --out-md results/quality-A1-common-4k-32k.md
 """
@@ -93,6 +93,7 @@ def main() -> int:
             if item:
                 row.update({
                     "finish_reason": item.get("finish_reason"),
+                    "json_bare": item.get("json_bare"),
                     "json_direct": item.get("json_direct"),
                     "json_embedded": item.get("json_embedded"),
                     "error": item.get("error"),
@@ -112,6 +113,7 @@ def main() -> int:
                 "or_avg": sum(orr) / len(orr) if orr else None,
                 "or_min": min(orr) if orr else None,
                 "truncated": [x["task"] for x in auto if x.get("finish_reason") != "stop"],
+                "or_json_bare": sum(bool(x.get("json_bare")) for x in auto if x["task"].startswith("OR-")),
                 "or_json_direct": sum(bool(x.get("json_direct")) for x in auto if x["task"].startswith("OR-")),
                 "or_json_embedded": sum(bool(x.get("json_embedded")) for x in auto if x["task"].startswith("OR-")),
                 "or_total": len([x for x in auto if x["task"].startswith("OR-")]),
@@ -131,8 +133,8 @@ def main() -> int:
     md.append("| **PF min** | " + " | ".join(str(r["summary"]["pf_min"]) for r in rendered) + " |")
     md.append("| **OR min** | " + " | ".join(str(r["summary"]["or_min"]) for r in rendered) + " |")
     md.append("| **Truncated** | " + " | ".join(", ".join(r["summary"]["truncated"]) or "none" for r in rendered) + " |")
-    md.append("| **OR strict/embedded** | " + " | ".join(
-        f"{r['summary']['or_json_direct']}/{r['summary']['or_json_embedded']} of {r['summary']['or_total']}" for r in rendered) + " |")
+    md.append("| **OR JSON bare/direct/extractable** | " + " | ".join(
+        f"{r['summary']['or_json_bare']}/{r['summary']['or_json_direct']}/{r['summary']['or_json_embedded']} of {r['summary']['or_total']}" for r in rendered) + " |")
     md_path = ROOT / a.out_md if not Path(a.out_md).is_absolute() else Path(a.out_md)
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text("\n".join(md) + "\n")

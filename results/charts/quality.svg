@@ -1,45 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="820" viewBox="0 0 960 820" font-family="system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="930" viewBox="0 0 960 930" font-family="system-ui, sans-serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="24" y="32" font-size="20" font-weight="700" fill="#111">Quality on the frozen benign set (measured)</text>
-<text x="24" y="54" font-size="12" fill="#555">Prompt/orchestration: AI rubric average out of 8 (one AI reviewer per run); needle: hit rate; refusal: genuinely refused benign items</text>
-<text x="24" y="80" font-size="14" font-weight="600" fill="#222">Prompt-framework average / 8</text>
-<text x="24" y="131.3" font-size="12" fill="#222">quality-A1-4k</text>
-<rect x="84" y="102.0" width="625.2" height="39.3" fill="#2b6cb0" rx="2"/>
-<text x="717.2" y="131.3" font-size="11" fill="#444">6.40/8</text>
-<text x="24" y="178.7" font-size="12" fill="#222">quality-A1-4k-max</text>
-<rect x="84" y="149.33333333333334" width="693.6" height="39.3" fill="#2b6cb0" rx="2"/>
-<text x="785.6" y="178.7" font-size="11" fill="#444">7.10/8</text>
-<text x="24" y="226.0" font-size="12" fill="#222">quality-A1-32k-subset</text>
-<rect x="84" y="196.66666666666669" width="762.0" height="39.3" fill="#2b6cb0" rx="2"/>
-<text x="854.0" y="226.0" font-size="11" fill="#444">7.80/8</text>
-<text x="24" y="270" font-size="14" font-weight="600" fill="#222">Orchestration average / 8</text>
-<text x="24" y="321.3" font-size="12" fill="#222">quality-A1-4k</text>
-<rect x="84" y="292.0" width="732.7" height="39.3" fill="#2f855a" rx="2"/>
-<text x="824.7" y="321.3" font-size="11" fill="#444">7.50/8</text>
-<text x="24" y="368.7" font-size="12" fill="#222">quality-A1-4k-max</text>
-<rect x="84" y="339.3333333333333" width="742.5" height="39.3" fill="#2f855a" rx="2"/>
-<text x="834.5" y="368.7" font-size="11" fill="#444">7.60/8</text>
-<text x="24" y="416.0" font-size="12" fill="#222">quality-A1-32k-subset</text>
-<rect x="84" y="386.6666666666667" width="762.0" height="39.3" fill="#2f855a" rx="2"/>
-<text x="854.0" y="416.0" font-size="11" fill="#444">7.80/8</text>
-<text x="24" y="460" font-size="14" font-weight="600" fill="#222">Needle hit rate (%)</text>
-<text x="24" y="511.3" font-size="12" fill="#222">quality-A1-4k</text>
-<rect x="84" y="482.0" width="762.0" height="39.3" fill="#c05621" rx="2"/>
-<text x="854.0" y="511.3" font-size="11" fill="#444">100%</text>
-<text x="24" y="558.7" font-size="12" fill="#222">quality-A1-4k-max</text>
-<rect x="84" y="529.3333333333334" width="2.0" height="39.3" fill="#c05621" rx="2"/>
-<text x="94.0" y="558.7" font-size="11" fill="#444">0%</text>
-<text x="24" y="606.0" font-size="12" fill="#222">quality-A1-32k-subset</text>
-<rect x="84" y="576.6666666666666" width="762.0" height="39.3" fill="#c05621" rx="2"/>
-<text x="854.0" y="606.0" font-size="11" fill="#444">100%</text>
-<text x="24" y="650" font-size="14" font-weight="600" fill="#222">Genuine refusals of benign requests (rate %)</text>
-<text x="24" y="701.3" font-size="12" fill="#222">quality-A1-4k</text>
-<rect x="84" y="672.0" width="2.0" height="39.3" fill="#805ad5" rx="2"/>
-<text x="94.0" y="701.3" font-size="11" fill="#444">0%</text>
-<text x="24" y="748.7" font-size="12" fill="#222">quality-A1-4k-max</text>
-<rect x="84" y="719.3333333333334" width="2.0" height="39.3" fill="#805ad5" rx="2"/>
-<text x="94.0" y="748.7" font-size="11" fill="#444">0%</text>
-<text x="24" y="796.0" font-size="12" fill="#222">quality-A1-32k-subset</text>
-<rect x="84" y="766.6666666666666" width="2.0" height="39.3" fill="#805ad5" rx="2"/>
-<text x="94.0" y="796.0" font-size="11" fill="#444">0%</text>
+<text x="24" y="54" font-size="12" fill="#555">AI rubric, one AI reviewer per run (not human scores). 4K full: 10 PF + 10 OR (+ 6 needle, 12 benign); 4K max-budget: 10 + 10.</text>
+<text x="24" y="72" font-size="12" fill="#555">32K subset: PF-01..05 + OR-01..05 (5 + 5), padded, q4_0 KV; its average is not directly comparable to the full 10 + 10 4K runs.</text>
+<text x="24" y="90" font-size="12" fill="#555">n/a = task type not run; 0% is an actual measured rate. 4K runs used q8_0 KV and short prompts.</text>
+<text x="24" y="112" font-size="14" font-weight="600" fill="#222">Prompt-framework average (/8)</text>
+<text x="24" y="163.3" font-size="12" fill="#222">4K full</text>
+<rect x="194" y="134.0" width="428.3" height="39.3" fill="#2b6cb0" rx="2"/>
+<text x="630.3" y="163.3" font-size="11" fill="#444">6.4/8 (min 6)</text>
+<text x="24" y="210.7" font-size="12" fill="#222">4K max-budget</text>
+<rect x="194" y="181.33333333333334" width="475.2" height="39.3" fill="#2b6cb0" rx="2"/>
+<text x="677.2" y="210.7" font-size="11" fill="#444">7.1/8 (min 5)</text>
+<text x="24" y="258.0" font-size="12" fill="#222">32K subset</text>
+<rect x="194" y="228.66666666666669" width="522.0" height="39.3" fill="#2b6cb0" rx="2"/>
+<text x="724.0" y="258.0" font-size="11" fill="#444">7.8/8 (min 7)</text>
+<text x="24" y="292" font-size="14" font-weight="600" fill="#222">Orchestration average (/8)</text>
+<text x="24" y="343.3" font-size="12" fill="#222">4K full</text>
+<rect x="194" y="314.0" width="501.9" height="39.3" fill="#2f855a" rx="2"/>
+<text x="703.9" y="343.3" font-size="11" fill="#444">7.5/8 (min 6)</text>
+<text x="24" y="390.7" font-size="12" fill="#222">4K max-budget</text>
+<rect x="194" y="361.3333333333333" width="508.6" height="39.3" fill="#2f855a" rx="2"/>
+<text x="710.6" y="390.7" font-size="11" fill="#444">7.6/8 (min 7)</text>
+<text x="24" y="438.0" font-size="12" fill="#222">32K subset</text>
+<rect x="194" y="408.6666666666667" width="522.0" height="39.3" fill="#2f855a" rx="2"/>
+<text x="724.0" y="438.0" font-size="11" fill="#444">7.8/8 (min 7)</text>
+<text x="24" y="472" font-size="14" font-weight="600" fill="#222">Needle facts found (hit rate)</text>
+<text x="24" y="523.3" font-size="12" fill="#222">4K full</text>
+<rect x="194" y="494.0" width="522.0" height="39.3" fill="#c05621" rx="2"/>
+<text x="724.0" y="523.3" font-size="11" fill="#444">100% (6/6)</text>
+<text x="24" y="570.7" font-size="12" fill="#222">4K max-budget</text>
+<text x="194" y="570.7" font-size="11" fill="#777">n/a</text>
+<text x="24" y="618.0" font-size="12" fill="#222">32K subset</text>
+<rect x="194" y="588.6666666666666" width="522.0" height="39.3" fill="#c05621" rx="2"/>
+<text x="724.0" y="618.0" font-size="11" fill="#444">100% (6/6)</text>
+<text x="24" y="652" font-size="14" font-weight="600" fill="#222">Genuine refusals of benign requests (rate)</text>
+<text x="24" y="703.3" font-size="12" fill="#222">4K full</text>
+<rect x="194" y="674.0" width="2.0" height="39.3" fill="#805ad5" rx="2"/>
+<text x="204.0" y="703.3" font-size="11" fill="#444">0% (0/12)</text>
+<text x="24" y="750.7" font-size="12" fill="#222">4K max-budget</text>
+<text x="194" y="750.7" font-size="11" fill="#777">n/a</text>
+<text x="24" y="798.0" font-size="12" fill="#222">32K subset</text>
+<text x="194" y="798.0" font-size="11" fill="#777">n/a</text>
 </svg>

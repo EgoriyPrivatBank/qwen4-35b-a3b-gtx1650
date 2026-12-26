@@ -165,18 +165,27 @@ loopback, писать `quality/raw.jsonl` и метаданные, поддер
 - **THEN** строка пропускается, а не печатается как `None`
 
 ### Requirement: `scripts/make_charts.py`
-Скрипт MUST строить SVG-график скорости из `results/index.json` по заданным
-тегам и предупреждать о незавершённых строках, не падая на них.
+Скрипт MUST строить три SVG-графика из сохранённых результатов:
+`speed.svg` по сырым медианам `bench.json`, `quality.svg` по
+`quality-summary.json` и `decode-256.svg` по `decode-interleaved/decode.json`.
+Скрипт MUST NOT смешивать decode на 32 и 256 выходных токенах на одном графике
+и MUST явно помечать отличающиеся флаги (например, 64K с `q4_0` KV).
 
-- Вход: `results/index.json`, необязательный список тегов.
-- Выход: `results/charts/speed.svg`.
+- Вход: `results/*/bench.json` (теги скорости), `results/quality-summary.json`,
+  `results/decode-interleaved/decode.json`, необязательный список тегов.
+- Выход: `results/charts/speed.svg`, `quality.svg`, `decode-256.svg`.
 - Пример: `python3 scripts/make_charts.py`.
-- Приёмка: график содержит точку для каждого завершённого тега; отсутствующий тег
-  даёт предупреждение и ненулевой код.
+- Приёмка: значения и единицы совпадают с исходными JSON; график качества
+  показывает `n/a` для незапущенных типов задач, а не нулевую ставку.
 
-#### Scenario: Незавершённый тег
-- **WHEN** в `index.json` нет строки для одного из запрошенных тегов
-- **THEN** скрипт предупреждает, строит график по остальным и возвращает ошибку
+#### Scenario: Разные бюджеты decode
+- **WHEN** для 4K есть измерение на 256 токенов, а для 16K/32K/64K — на 32
+- **THEN** 256-токеновое сравнение выводится отдельным графиком, а 32-токеновая
+  серия строится из сырых `bench.json` без подмены 4K-точки
+
+#### Scenario: Задача не выполнялась
+- **WHEN** в `quality-summary.json` знаменатель needle/refusal равен нулю
+- **THEN** соответствующий бар помечается `n/a`, а не рисуется как 0%
 
 ### Requirement: `scripts/verify_repo.py` и `scripts/sanitize.py`
 `verify_repo.py` MUST проверять валидность JSON/JSONL, синтаксис Python,

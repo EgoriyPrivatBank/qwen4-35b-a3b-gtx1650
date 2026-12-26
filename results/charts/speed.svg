@@ -1,44 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="1050" viewBox="0 0 960 1050" font-family="system-ui, sans-serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="24" y="32" font-size="20" font-weight="700" fill="#111">Qwen4-35B-A3B on GTX 1650 4GB / 16GB RAM (measured)</text>
-<text x="24" y="54" font-size="12" fill="#555">A1 UD-IQ2_XS; llama.cpp b13708 CUDA; one cold request per context; 4K is the 3-rep median</text>
-<text x="24" y="80" font-size="14" font-weight="600" fill="#222">Cold TTFT (minutes)</text>
-<text x="24" y="144.2" font-size="12" fill="#222">4K</text>
-<rect x="84" y="102.0" width="38.9" height="60.0" fill="#2b6cb0" rx="2"/>
-<text x="130.9" y="144.2" font-size="11" fill="#444">0.76 min</text>
-<text x="24" y="212.2" font-size="12" fill="#222">16K</text>
-<rect x="84" y="170.0" width="165.9" height="60.0" fill="#2b6cb0" rx="2"/>
-<text x="257.9" y="212.2" font-size="11" fill="#444">3.26 min</text>
-<text x="24" y="280.2" font-size="12" fill="#222">32K</text>
-<rect x="84" y="238.0" width="340.6" height="60.0" fill="#2b6cb0" rx="2"/>
-<text x="432.6" y="280.2" font-size="11" fill="#444">6.68 min</text>
-<text x="24" y="348.2" font-size="12" fill="#222">64K</text>
-<rect x="84" y="306.0" width="762.0" height="60.0" fill="#2b6cb0" rx="2"/>
-<text x="854.0" y="348.2" font-size="11" fill="#444">14.95 min</text>
-<text x="24" y="410" font-size="14" font-weight="600" fill="#222">Prefill (tokens/s)</text>
-<text x="24" y="474.2" font-size="12" fill="#222">4K</text>
-<rect x="84" y="432.0" width="762.0" height="60.0" fill="#2f855a" rx="2"/>
-<text x="854.0" y="474.2" font-size="11" fill="#444">89.4 tok/s</text>
-<text x="24" y="542.2" font-size="12" fill="#222">16K</text>
-<rect x="84" y="500.0" width="715.1" height="60.0" fill="#2f855a" rx="2"/>
-<text x="807.1" y="542.2" font-size="11" fill="#444">83.9 tok/s</text>
-<text x="24" y="610.2" font-size="12" fill="#222">32K</text>
-<rect x="84" y="568.0" width="696.8" height="60.0" fill="#2f855a" rx="2"/>
-<text x="788.8" y="610.2" font-size="11" fill="#444">81.7 tok/s</text>
-<text x="24" y="678.2" font-size="12" fill="#222">64K</text>
-<rect x="84" y="636.0" width="622.9" height="60.0" fill="#2f855a" rx="2"/>
-<text x="714.9" y="678.2" font-size="11" fill="#444">73.0 tok/s</text>
-<text x="24" y="740" font-size="14" font-weight="600" fill="#222">Decode (tokens/s)</text>
-<text x="24" y="804.2" font-size="12" fill="#222">4K</text>
-<rect x="84" y="762.0" width="762.0" height="60.0" fill="#c05621" rx="2"/>
-<text x="854.0" y="804.2" font-size="11" fill="#444">19.14 tok/s</text>
-<text x="24" y="872.2" font-size="12" fill="#222">16K</text>
-<rect x="84" y="830.0" width="617.8" height="60.0" fill="#c05621" rx="2"/>
-<text x="709.8" y="872.2" font-size="11" fill="#444">15.52 tok/s</text>
-<text x="24" y="940.2" font-size="12" fill="#222">32K</text>
-<rect x="84" y="898.0" width="599.2" height="60.0" fill="#c05621" rx="2"/>
-<text x="691.2" y="940.2" font-size="11" fill="#444">15.05 tok/s</text>
-<text x="24" y="1008.2" font-size="12" fill="#222">64K</text>
-<rect x="84" y="966.0" width="499.9" height="60.0" fill="#c05621" rx="2"/>
-<text x="591.9" y="1008.2" font-size="11" fill="#444">12.56 tok/s</text>
+<text x="24" y="32" font-size="20" font-weight="700" fill="#111">Qwen4-35B-A3B on GTX 1650 4 GiB / 15.53 GiB RAM (measured)</text>
+<text x="24" y="54" font-size="12" fill="#555">A1 UD-IQ2_XS; llama.cpp b13708 CUDA; cold prompt; TTFT/prefill: medians of 3 runs (4K-32K) or 1 run (64K).</text>
+<text x="24" y="72" font-size="12" fill="#555">Cold prompt, not a fully cold OS file cache; see REPORT.md §10.8.</text>
+<text x="24" y="90" font-size="12" fill="#555">Decode: 32 output tokens at every length; the 4K 256-token comparison is in decode-256.svg.</text>
+<text x="24" y="108" font-size="12" fill="#555">*64K used q4_0 KV + --n-cpu-moe 40; others q8_0 KV + --n-cpu-moe 39.</text>
+<text x="24" y="130" font-size="14" font-weight="600" fill="#222">Cold-prompt TTFT (minutes)</text>
+<text x="24" y="194.2" font-size="12" fill="#222">4K</text>
+<rect x="194" y="152.0" width="26.7" height="60.0" fill="#2b6cb0" rx="2"/>
+<text x="228.7" y="194.2" font-size="11" fill="#444">0.76 min</text>
+<text x="24" y="262.2" font-size="12" fill="#222">16K</text>
+<rect x="194" y="220.0" width="113.7" height="60.0" fill="#2b6cb0" rx="2"/>
+<text x="315.7" y="262.2" font-size="11" fill="#444">3.26 min</text>
+<text x="24" y="330.2" font-size="12" fill="#222">32K</text>
+<rect x="194" y="288.0" width="233.3" height="60.0" fill="#2b6cb0" rx="2"/>
+<text x="435.3" y="330.2" font-size="11" fill="#444">6.68 min</text>
+<text x="24" y="398.2" font-size="12" fill="#222">64K*</text>
+<rect x="194" y="356.0" width="522.0" height="60.0" fill="#2b6cb0" rx="2"/>
+<text x="724.0" y="398.2" font-size="11" fill="#444">14.95 min</text>
+<text x="24" y="440" font-size="14" font-weight="600" fill="#222">Prefill (tokens/s)</text>
+<text x="24" y="504.2" font-size="12" fill="#222">4K</text>
+<rect x="194" y="462.0" width="522.0" height="60.0" fill="#2f855a" rx="2"/>
+<text x="724.0" y="504.2" font-size="11" fill="#444">89.4 tok/s</text>
+<text x="24" y="572.2" font-size="12" fill="#222">16K</text>
+<rect x="194" y="530.0" width="489.9" height="60.0" fill="#2f855a" rx="2"/>
+<text x="691.9" y="572.2" font-size="11" fill="#444">83.9 tok/s</text>
+<text x="24" y="640.2" font-size="12" fill="#222">32K</text>
+<rect x="194" y="598.0" width="477.4" height="60.0" fill="#2f855a" rx="2"/>
+<text x="679.4" y="640.2" font-size="11" fill="#444">81.7 tok/s</text>
+<text x="24" y="708.2" font-size="12" fill="#222">64K*</text>
+<rect x="194" y="666.0" width="426.7" height="60.0" fill="#2f855a" rx="2"/>
+<text x="628.7" y="708.2" font-size="11" fill="#444">73.0 tok/s</text>
+<text x="24" y="750" font-size="14" font-weight="600" fill="#222">Decode (tokens/s, 32-output-token runs)</text>
+<text x="24" y="814.2" font-size="12" fill="#222">4K</text>
+<rect x="194" y="772.0" width="522.0" height="60.0" fill="#c05621" rx="2"/>
+<text x="724.0" y="814.2" font-size="11" fill="#444">15.72 tok/s</text>
+<text x="24" y="882.2" font-size="12" fill="#222">16K</text>
+<rect x="194" y="840.0" width="515.3" height="60.0" fill="#c05621" rx="2"/>
+<text x="717.3" y="882.2" font-size="11" fill="#444">15.52 tok/s</text>
+<text x="24" y="950.2" font-size="12" fill="#222">32K</text>
+<rect x="194" y="908.0" width="499.8" height="60.0" fill="#c05621" rx="2"/>
+<text x="701.8" y="950.2" font-size="11" fill="#444">15.05 tok/s</text>
+<text x="24" y="1018.2" font-size="12" fill="#222">64K*</text>
+<rect x="194" y="976.0" width="417.0" height="60.0" fill="#c05621" rx="2"/>
+<text x="619.0" y="1018.2" font-size="11" fill="#444">12.56 tok/s</text>
 </svg>

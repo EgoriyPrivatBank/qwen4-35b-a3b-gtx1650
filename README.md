@@ -20,6 +20,17 @@ scripts in this repository; source-only claims are marked in `REPORT.md`.
 
 **Full methodology, tables, rejected engines and quality results: [REPORT.md](REPORT.md).**
 
+## Charts (measured)
+
+![4K decode with 256 output tokens](results/charts/decode-256.svg)
+*4K, 256 output tokens: A1 no `-ot`, A1 with `-ot`, B (abliterated); 5 interleaved reps, median and range, q8_0 KV. Separate from the 32-token series below.*
+
+![Cold-prompt speed across context lengths](results/charts/speed.svg)
+*A1: cold-prompt TTFT, prefill, and 32-token decode at 4K–64K. `64K*` used q4_0 KV and `--n-cpu-moe 40`; the 4K 256-token result is not plotted here.*
+
+![Quality on the frozen set](results/charts/quality.svg)
+*AI rubric (not human): 4K full 10+10, 4K max-budget 10+10, 32K subset 5+5. The 32K subset is not directly comparable with the full-set averages; n/a = task type not run.*
+
 ## Bottom line (measured)
 
 | Role | Recommended setup | Why |

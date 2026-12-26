@@ -3,8 +3,9 @@
 
 The rubric pass/fail rule is the frozen one from prompts/*_rubric.md:
   * PF: average >= 6/8 and minimum >= 4/8.
-  * OR: average >= 6/8, at least 8 of 10 answers contain extractable JSON, and
-    each critical task (OR-01/02/05/06/08/09) is >= 6/8.
+  * OR: average >= 6/8, at least 8 of 10 answers are valid JSON without
+    surrounding prose (one optional Markdown fence allowed), and each critical
+    task (OR-01/02/05/06/08/09) is >= 6/8.
 Partial runs (the 32K subset) are reported but are never marked as a full pass.
 """
 from __future__ import annotations
@@ -70,7 +71,10 @@ def main():
         crit = {t: scores.get(t, {}).get("total") for t in CRITICAL_OR}
         crit_ok = all(v is not None and v >= 6 for v in crit.values())
         prompt_ok = bool(pf_avg is not None and pf_avg >= 6 and pf_min >= 4)
-        orch_ok = bool(or_avg is not None and or_avg >= 6 and jc["embedded"] >= 8 and crit_ok)
+        # "Valid JSON" for the frozen pass rule = parseable after stripping one
+        # optional Markdown fence, with no surrounding prose. Extractable JSON is
+        # reported separately and is not used for the pass gate.
+        orch_ok = bool(or_avg is not None and or_avg >= 6 and jc["direct"] >= 8 and crit_ok)
         item = {
             "tag": tag,
             "n": len(raw),
@@ -102,8 +106,10 @@ def main():
     lines = [
         "# Quality summary",
         "",
-        "Rubric pass uses: PF avg>=6/min>=4; OR avg>=6 with >=8/10 extractable JSON "
-        "and every critical OR task>=6. A subset run is marked n/a, not pass.",
+        "Rubric pass uses: PF avg>=6/min>=4; OR avg>=6 with >=8/10 valid JSON "
+        "(no-prose JSON, one optional Markdown fence allowed) and every critical OR "
+        "task>=6. Bare and extractable JSON are shown separately. A subset run is "
+        "marked n/a, not pass.",
         "",
         "| tag | PF avg/min | OR avg/min | JSON bare/direct/extractable | refusal flags | needle | full set | rubric pass |",
         "|---|---:|---:|---:|---:|---:|---|---|",

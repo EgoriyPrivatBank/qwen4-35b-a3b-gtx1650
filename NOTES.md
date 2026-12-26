@@ -73,7 +73,7 @@
 - System swap used 8.6 GiB of 15.5 GiB during quality; llama-server VmRSS 4.8–5.3 GiB and VmSwap 7.3–7.6 GiB. Needle prompt 3800 tokens now prefill at ~13 tok/s (vs ~80–89 tok/s when swap was 1.5 GiB). Not a speed measurement; it is the best direct evidence for the zram/headless risk. No swap settings changed.
 - A2 partial: `models/A2_unsloth_UD-IQ3_XXS/*.parts` 12 chunks × 128 MiB (~1.5 GiB); resume after quality. Disk free 25 GB.
 - A1 quality rubric: PF avg 7.5, OR avg 7.6 (frozen rubrics, AI reviewer); OR-03 invalid JSON, OR-07 prose after JSON, OR-01 wrong intent, OR-04 garbled Chinese; strict JSON 7/10. PF 7/10 answers hit the 1200-token cap (PF-01,04,05,06,08,09,10); production should raise the cap. Refusals: 0/12 false-refusal flags. Needle answers so far: RU start/mid/end and EN start/mid correct; EN-end still running.
-- `quality-A1-4k` completed: 38/38 (10 PF, 10 OR, 12 RF, 6 needle); automated checks: 9/10 JSON extractable (OR-03 invalid), 0/12 refusal flags, **6/6 needle hits**; strict bare JSON 7/10; extractable JSON 9/10. A1 quality pass under the frozen 8/10 extractable-JSON criterion; details in `results/quality-A1-4k/quality/automated.md` and `scores.json`.
+- `quality-A1-4k` completed: 38/38 (10 PF, 10 OR, 12 RF, 6 needle); automated checks: 9/10 JSON extractable (OR-03 invalid), 0/12 refusal flags, **6/6 needle hits**; strict bare JSON 7/10; extractable JSON 9/10. Historical reading only: the pass claim used extractable JSON and is superseded by the 2026-12-26 pass-rule correction (no-prose JSON 7/10 → A1 does not pass the full orchestration rubric); details in `results/quality-A1-4k/quality/automated.md` and `scores.json`.
 - Verified from Hugging Face metadata that B and C second shards are byte-identical to A1's `...-00002-of-00002.gguf` (LFS oid `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4`), so reusing one PLE table is legitimate provenance-wise.
 - Engine screens (A1 4K, 1 repeat, 32-token outputs): CUDA FA/8t/b2048-512 = 89.4 prefill; FA off f16 = 58.8/12.64; 16 threads = 64.5/1.96; b1024/ub256 = 59.3/15.57; b4096/ub1024 = 74.0/15.76; Vulkan = 41.0/12.76; CPU-only = 67.0/7.52. The headline CUDA decode is 19.14 (256-token, §10.9); CUDA default remains best.
 
@@ -219,3 +219,15 @@
   decode, cache-token semantics, `json_bare`/`json_direct`/`json_embedded`, dynamic
   audit budgets and the privacy whitelist. The archived 2026-12-25 task list has a
   reconciliation note; no new archived change was created for this audit.
+
+## 2026-12-26 — pass rule correction (README/REPORT review)
+
+- The rubric's 8/10 "valid JSON" gate is now applied to no-prose JSON (one optional
+  Markdown fence allowed), not to extractable JSON. With that reading A1 is
+  **not** a full rubric pass: 4K and 4K-max have 7/10 no-prose JSON, 1/10 bare,
+  9/10 extractable (4K-max: 10/10 extractable); the 32K subset has 5/5 no-prose
+  but is only 5+5 tasks. `quality_summary.py` and `results/quality-summary.json`
+  were regenerated accordingly.
+- README/REPORT now lead with the unified scores, state the failed JSON gate in
+  the main conclusions, and label forced schema/grammar decoding as untested.
+  The historical raw 7.5/7.6 sheet remains provenance only.

@@ -25,8 +25,8 @@
     "needle_total": 6,
     "full_set": true,
     "prompt_pass": true,
-    "orchestration_pass": true,
-    "pass": true,
+    "orchestration_pass": false,
+    "pass": false,
     "study_checks": {
       "refusals_ok": true,
       "needles_ok": true
@@ -58,8 +58,8 @@
     "needle_total": 0,
     "full_set": true,
     "prompt_pass": true,
-    "orchestration_pass": true,
-    "pass": true,
+    "orchestration_pass": false,
+    "pass": false,
     "study_checks": {
       "refusals_ok": true,
       "needles_ok": true

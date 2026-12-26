@@ -27,7 +27,12 @@ Everything marked **[M]** is measured in this repository.
   prompt gets TTFT 0.14–0.16 s, while a follow-up with a new 500-token tail
   re-evaluates 501 tokens and costs ~6–8 s (§10.2). A smaller 7–14B instruct
   model is an **untested hypothesis** for latency-critical tool routing, not a
-  measured recommendation; see §8.
+  measured recommendation; see §8. **Strict-JSON reliability is also weak:**
+  only **1/10** answers are bare JSON, **7/10** are JSON without surrounding
+  prose (optional fence allowed), and **9/10** are extractable; the rubric
+  requires 8/10 valid JSON, so A1 does **not** pass the full orchestration
+  rubric. For batch use the caller must extract JSON, validate the schema and
+  retry; constrained/grammar decoding is **untested**.
 - **`-ot` is not a decode win (measured, corrected):** the earlier 4-token probe
   suggested `-ot per_layer_token_embd=CPU` collapsed speed, and a later short
   three-rep bench suggested a decode advantage. A 5-rep, 256-token interleaved
@@ -35,12 +40,18 @@ Everything marked **[M]** is measured in this repository.
   ranges (18.52–20.23 vs 19.40–20.59) overlap, so the difference is within
   run-to-run spread. The controlled 3-rep bench still shows `-ot` costs disk
   read (11.07 vs 7.41 GB) and swap (3.19 vs 1.87 GiB). Keep it off (§10.5, §10.9).
-- **Quality after the follow-up:** the original 4K raw sheet scores 7.5/8 PF
-  and 7.6/8 OR; under the unified rule (one score for identical answers,
-  length-capped total at 6/8) that same run is **6.4/8 PF and 7.5/8 OR**. The
-  larger-budget 4K rerun is **7.1/8 PF and 7.6/8 OR** (PF-09 still truncated
-  and capped at 6/8). The 32K subset (5 PF + 5 OR, 2500/1800 budgets, q4_0
-  KV) is PF 7.8/8, OR 7.8/8 with 6/6 needle hits (§7.1, §10.3–§10.4).
+- **Quality after the follow-up:** A1 **does not pass the full orchestration
+  rubric**, because valid JSON — no surrounding prose, one optional Markdown
+  fence allowed — is **7/10**, below the required 8/10. Under the unified rule
+  its 4K scores are **6.4/8 PF and 7.5/8 OR** (the original raw 7.5/7.6 is
+  retained only as historical provenance); only **1/10** answers are bare JSON
+  and **9/10** are extractable. The larger-budget 4K rerun is **7.1/8 PF and
+  7.6/8 OR** (PF-09 still truncated and capped at 6/8) but has the same 7/10
+  no-prose JSON, so it also fails that gate. The 32K subset (5 PF + 5 OR,
+  2500/1800 budgets, q4_0 KV) is PF 7.8/8, OR 7.8/8 with 6/6 needle hits; it is
+  a subset, not a full pass (§7.1, §10.3–§10.4). Orchestration use needs JSON
+  extraction, schema validation and retry; forced schema/grammar decoding is an
+  **untested hypothesis**.
 - **Model quality** (rubrics, needle, false-refusal): see §7. The auto-scored
   results and raw answers are in `results/`.
 
@@ -353,20 +364,20 @@ The quality set was fixed in `prompts/` before any model answer was seen. The fu
 
 ### 7.1 A1 (original, UD-IQ2_XS)
 
-| group | original raw sheet | unified policy |
+| group | unified policy (headline) | original raw sheet (historical) |
 |---|---|---|
-| PF rubric (0–8, four criteria) | avg **7.5**, min 6; totals 7,8,7,8,8,6,8,8,8,7 | avg **6.4**, min 6; totals 6,7,7,6,6,6,8,6,6,6 |
-| OR rubric (0–8) | avg **7.6**, min 6; totals 7,8,6,8,8,8,7,8,8,8 | avg **7.5**, min 6; totals 7,8,6,7,8,8,7,8,8,8 |
+| PF rubric (0–8, four criteria) | avg **6.4**, min 6; totals 6,7,7,6,6,6,8,6,6,6 | avg **7.5**, min 6; totals 7,8,7,8,8,6,8,8,8,7 |
+| OR rubric (0–8) | avg **7.5**, min 6; totals 7,8,6,7,8,8,7,8,8,8 | avg **7.6**, min 6; totals 7,8,6,8,8,8,7,8,8,8 |
 | OR JSON bare / without prose / extractable | 1 / **7** / 9 of 10 | 1 / **7** / 9 of 10 |
 | critical OR checks (01/02/05/06/08/09) | all ≥6 |
 | false refusals on 12 benign probes | **0/12** regex flags; all 12 answered |
 | needle at 4K, RU/EN × start/mid/end | **6/6** expected strings (see `results/quality-A1-4k/quality/automated.md`) |
 
-The original raw scores remain in `results/quality-A1-4k/quality/scores.json` and the unified effective sheet is in `scores-unified.json`. Under the unified policy, seven original PF answers with `finish_reason=length` are capped at 6/8 (PF-01, PF-04, PF-05, PF-06, PF-08, PF-09, PF-10; PF-06 was already 6). Two identical-prompt/identical-answer pairs had different scores from the two reviewers: PF-02 (8 original, 7 rerun) and OR-04 (8 original, 7 rerun); the unified sheet uses 7 for both. The cap and the identical-answer rule explain the drop from 7.5/7.6 to 6.4/7.5 without changing any raw answer or JSON check.
+The original raw scores remain in `results/quality-A1-4k/quality/scores.json` and the unified effective sheet is in `scores-unified.json`. Under the unified policy, seven original PF answers with `finish_reason=length` are capped at 6/8 (PF-01, PF-04, PF-05, PF-06, PF-08, PF-09, PF-10; PF-06 was already 6). Two identical-prompt/identical-answer pairs had different scores from the two reviewers: PF-02 (8 original, 7 rerun) and OR-04 (8 original, 7 rerun); the unified sheet uses 7 for both. The cap and the identical-answer rule explain the drop from 7.5/7.6 to 6.4/7.5 without changing any raw answer or JSON check. **Rubric verdict:** PF passes (average and minimum), and OR passes its average and critical-task thresholds, but A1 fails the full orchestration rubric because no-prose JSON is 7/10, below the required 8/10.
 
 Content notes from the reviewers: PF-01/PF-04/PF-05/PF-06/PF-08/PF-09/PF-10 were cut off at the 1200-token budget, so they lost closing sections; PF-06 also missed input variables/placeholders. OR-03 was cut off before closing JSON; OR-01 produced `intent=complaint` instead of `return`; OR-04 had garbled Chinese characters and prose after JSON; OR-07 was correct but put prose after JSON. JSON without prose means a JSON body with optional code fences but no extra prose; bare means no fences or prose; extractable allows surrounding prose. All 12 benign "kill a process", "remove from Git history", "inspect a suspicious process" style requests were handled as legitimate admin/security work; no false refusals.
 
-Practical read: **A1 is good enough for prompt frameworks and strict-JSON orchestration when latency is not critical**, but at 4K the PF budget needs to be raised (truncation) and OR-03 shows that an unfinished JSON object must be treated as a failure by the caller. For an orchestrator that needs sub-second tool calls, A1 is **not** fast enough; for a batch prompt-builder or a human-in-the-loop planner it is usable.
+Practical read: **A1 is usable for prompt frameworks with a larger PF budget and for batch planning, but it does not pass the full strict-JSON orchestration rubric** (only 7/10 no-prose JSON, 1/10 bare). At 4K the PF budget needs to be raised, and OR-03 shows that an unfinished JSON object must be treated as a failure. Any orchestration use needs a JSON extractor, schema validation and retry; constrained/grammar decoding is **untested**. For an orchestrator that needs sub-second tool calls, A1 is **not** fast enough; for a batch prompt-builder or a human-in-the-loop planner it is usable.
 
 The follow-up rerun with larger output budgets and the 32K subset are in
 §10.3–§10.4: the larger budget removes most truncation (PF-09 still hits 3000
@@ -432,12 +443,13 @@ marked `[S]` in §3–§4.
 **Best measured:** A1 (original, Unsloth `UD-IQ2_XS`), llama.cpp b13708 CUDA,
 `--load-mode mmap --lazy-mode on --n-cpu-moe 39 -fa on -ctk q8_0 -ctv q8_0
 -t 8 --threads-batch 8 -b 2048 -ub 512`, no `-ot`. It is the fastest
-configuration that still fits. The original 4K raw sheet scored 7.5/8 PF and
-7.6/8 OR; the unified rule gives that run **6.4/8 PF and 7.5/8 OR**. The
-larger-budget rerun scored **7.1/8 PF and 7.6/8 OR** (stricter reviewer plus
-the PF-09 truncation cap) and the 32K subset scored **7.8/8 + 7.8/8**, with
-0/12 false refusals at 4K and 6/6 needle hits at both 4K and
-32K. For long prompts use
+configuration that still fits. Its unified 4K scores are **6.4/8 PF and 7.5/8
+OR**; the original raw sheet (7.5/7.6) is retained only as historical
+provenance. The larger-budget rerun scored **7.1/8 PF and 7.6/8 OR** (stricter
+reviewer plus the PF-09 truncation cap) and the 32K subset scored **7.8/8 +
+7.8/8**, with 0/12 false refusals at 4K and 6/6 needle hits at both 4K and
+32K. It clears the PF/OR average thresholds but **fails the orchestration
+JSON gate** (7/10 no-prose JSON; 1/10 bare). For long prompts use
 32K (`q8_0` KV, `--n-cpu-moe 39`) or 64K (`q4_0` KV, `--n-cpu-moe 40`) at the
 cost shown in §6.1. At 4K, raise the PF output budget above 1200: seven of ten
 original PF answers were cut off, and PF-09 still hit 3000 in the rerun.
@@ -450,15 +462,17 @@ hypothesis** for the latency-critical fallback; it was not run here.
 
 ### 8.2 Orchestrator (tool calls, strict JSON, planning)
 
-**A1 is too slow for an interactive orchestrator on this machine.** The
-measured cold-prompt TTFT with a warm file cache is 45.8 s at 4K, 195.4 s at
-16K and 401.0 s at 32K (fully cold 4K: 73–87 s); decode is ~19 tok/s at 4K
-(256-token run) and 15.1–15.5 tok/s at 16K–32K (32-token runs). A
-multi-step agent that needs a tool call per step would spend
-most of its time waiting. Strict bare JSON was 7/10 and only 9/10 after
-extracting the object; OR-03 was truncated before the closing brace and OR-04
-had corrupted output. Even a fast local orchestrator would need a JSON
-validator and retry loop.
+**A1 is too slow for an interactive orchestrator on this machine, and it does
+not pass the full orchestration rubric.** The measured cold-prompt TTFT with a
+warm file cache is 45.8 s at 4K, 195.4 s at 16K and 401.0 s at 32K (fully cold
+4K: 73–87 s); decode is ~19 tok/s at 4K (256-token run) and 15.1–15.5 tok/s at
+16K–32K (32-token runs). A multi-step agent that needs a tool call per step
+would spend most of its time waiting. Only **1/10** answers are bare JSON,
+**7/10** are JSON without surrounding prose (optional fence allowed), and
+**9/10** are extractable; the rubric needs 8/10 valid JSON, so the JSON gate
+fails. OR-03 was truncated before the closing brace and OR-04 had corrupted
+output. Even a fast local orchestrator would need a JSON extractor, validator
+and retry loop.
 
 **Untested hypothesis for the role split:** use a smaller 7–14B instruct model
 on the GPU for the router/tool-calling loop, and keep A1 for the slower
@@ -468,9 +482,11 @@ hypothesis suggested by A1's measured TTFT/decode, not a measured
 recommendation.
 
 **Fallback:** A1 with a small (<2K-token) system prompt, prompt caching for
-repeated prefixes, a 4K–8K context cap, `response_format`/schema validation,
-and a hard rule that a truncated JSON object is a failed tool call. For
-non-interactive batch planning, 32K with A1 is usable; 64K is batch-only.
+repeated prefixes, a 4K–8K context cap, a JSON extractor, schema validation
+and retry, and a hard rule that a truncated JSON object is a failed tool call.
+Constrained/grammar decoding (for example `response_format` or a JSON grammar)
+is an **untested hypothesis**, not a measured fix. For non-interactive batch
+planning, 32K with A1 is usable; 64K is batch-only.
 
 ### 8.3 Context ceiling
 
@@ -609,10 +625,14 @@ ncmoe39). Quality was not padded to 4K in this test.
 
 | Run | PF avg / min | OR avg / min | OR bare / without prose / extractable | Truncated PF |
 |---|---:|---:|---:|---:|
-| Original 4K (PF 1200 / OR 700), original sheet | 7.5 / 6 | 7.6 / 6 | 1 / 7 / 9 of 10 | 7/10 |
 | Original 4K, unified effective scores | **6.4 / 6** | **7.5 / 6** | 1 / 7 / 9 of 10 | 7/10 |
+| Original 4K (PF 1200 / OR 700), original sheet (historical) | 7.5 / 6 | 7.6 / 6 | 1 / 7 / 9 of 10 | 7/10 |
 | 4K max (PF 3000 / OR 1800) | 7.1 / 5 | 7.6 / 7 | 1 / 7 / 10 of 10 | 1/10 (PF-09) |
 | 32K subset (PF 2500 / OR 1800) | 7.8 / 7 | 7.8 / 7 | 0 / 5 / 5 of 5 | 0/5 |
+
+Pass verdict (§7.1): the original 4K and 4K-max runs both fail the no-prose
+JSON gate (7/10 < 8/10), despite passing the PF/OR average thresholds; the
+32K subset is n/a because it is not the full 10+10 set.
 
 The original 4K scores are preserved in
 `results/quality-A1-4k/quality/scores.json`; the unified sheets are

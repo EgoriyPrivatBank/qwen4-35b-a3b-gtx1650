@@ -381,7 +381,7 @@ def main() -> int:
     old_pf_b, old_or_b = meta_budget("quality-A1-4k")
     max_pf_b, max_or_b = meta_budget("quality-A1-4k-max")
     sub_pf_b, sub_or_b = meta_budget("quality-A1-32k-subset")
-    quality_row(f"Original 4K (PF {old_pf_b} / OR {old_or_b}), original sheet",
+    quality_row(f"Original 4K (PF {old_pf_b} / OR {old_or_b}), original sheet (historical)",
                 old_raw, q4, old_auto, "old", 10)
     quality_row("Original 4K, unified effective scores",
                 old_scores, q4, old_auto, "unified", 10)
@@ -505,27 +505,36 @@ def main() -> int:
     check_text("README.md", ["The first cold-prompt request is slow", "6.7 min", "73–87 s"])
     check_line("README.md", "| Orchestrator (tools / strict JSON) |", [
         "Untested hypothesis", "7–14B instruct model", "not measured here",
+        "bare JSON **1/10**", "no-prose JSON (fence allowed) **7/10**",
+        "does **not** pass the full orchestration rubric",
+        "forced schema/grammar decoding is an **untested** option",
+    ])
+    check_line("README.md", "| Prompt / prompt-framework authoring |", [
+        "Full orchestration rubric: fail (no-prose JSON 7/10 < 8/10)",
     ])
     check_text("README.md", [
         "Предварительные результаты", "Hardware:", "Main limits:",
         "fully cold 4K start is 73–87 s",
     ])
     check_text("README.md", [
-        "A1 passed the frozen rubric on the full 4K 10+10 set.",
-        "Original raw scores for the 4K run (PF 1200 / OR 700) are **7.5/8** PF and **7.6/8** OR",
-        f"effective scores of that same run **{q4['prompt_avg']}/8** PF and **{q4['orchestration_avg']}/8** OR",
-        f"**{q4['json_bare']}/10 bare**",
-        f"**{q4['json_direct']}/10 without prose (fence allowed)**",
-        f"**{q4['json_embedded']}/10 extractable**",
+        "A1 does not pass the full orchestration rubric.",
+        f"Under the unified policy its 4K scores are **{q4['prompt_avg']}/8** PF (min 6) and **{q4['orchestration_avg']}/8** OR",
+        f"Only **{q4['json_bare']}/10** answers are bare JSON, **{q4['json_direct']}/10** contain JSON without prose (fence allowed), and **{q4['json_embedded']}/10** contain extractable JSON",
         f"**{q4['refusal_flags']}/12 false refusals**",
-        f"**{q4['needle_hits']}/{q4['needle_total']} needle**",
-        f"follow-up 4K run with larger budgets (PF 3000 / OR 1800) scored **{q4max['prompt_avg']}/8** PF and **{q4max['orchestration_avg']}/8** OR",
+        f"**{q4['needle_hits']}/{q4['needle_total']} needle** facts",
+        "The original raw sheet's 7.5/8 PF and 7.6/8 OR are preserved as historical provenance",
+        f"A follow-up 4K run with larger budgets (PF 3000 / OR 1800) scored **{q4max['prompt_avg']}/8** PF",
         "PF-09 still hit 3000 tokens and is capped at 6/8",
-        "PF 2500 / OR 1800",
-        f"32K padded subset (PF-01..05, OR-01..05; PF 2500 / OR 1800) scored **{qsub['prompt_avg']}/8 + {qsub['orchestration_avg']}/8**",
-        f"**{qsub['needle_hits']}/{qsub['needle_total']} needle**",
+        "so this run also fails the 8/10 no-prose JSON gate",
+        "A 32K padded subset (PF-01..05, OR-01..05; PF 2500 / OR 1800) scored **7.8/8 + 7.8/8**",
+        "0/5 bare, 5/5 without prose, 5/5 extractable",
+        "it is a subset, not a full pass",
         "q4_0 KV, context 35840", "32,425", "499–540",
+        "constrained/grammar decoding (forced JSON schema or `response_format`) is an **untested hypothesis**",
     ])
+    ok(q4["pass"] is False, f"quality-A1-4k must not pass the full rubric: {q4['pass']}")
+    ok(q4max["pass"] is False, f"quality-A1-4k-max must not pass the full rubric: {q4max['pass']}")
+    ok(qsub["pass"] != True, f"quality-A1-32k-subset must be n/a, not pass: {qsub['pass']}")
     check_line("README.md", "Context: **64K ran to completion**", [
         "15.0 min", f"{f1(e64['decode_tok_s'])} tok/s", "0.20 s", "6.7 min", "15.1 tok/s",
     ])
